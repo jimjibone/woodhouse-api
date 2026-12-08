@@ -1,0 +1,205 @@
+syntax = "proto3";
+
+package woodhouse.api.v2.clients;
+option go_package = "github.com/jimjibone/woodhouse-api/go/v2/clients;clientsapi";
+
+import "clients/client_service.proto";
+
+// HistoryService reads the recorded history of attribute values, events and
+// actions. It is called with user access tokens.
+//
+// Times are milliseconds since the Unix epoch (UTC) throughout, to keep large
+// columnar results compact.
+service HistoryService {
+    // List the recorded series matching a selector.
+    rpc ListSeries(ListSeriesRequest) returns (ListSeriesResponse);
+
+    // Query the values of the series matching the selectors over a time range.
+    // The server picks the resolution (raw, 1 minute or 1 hour) so that no
+    // series returns more than max_points numeric points.
+    rpc QuerySeries(QuerySeriesRequest) returns (QuerySeriesResponse);
+
+    // Query recorded events, newest first.
+    rpc QueryEvents(QueryEventsRequest) returns (QueryEventsResponse);
+
+    // Query recorded actions, newest first.
+    rpc QueryActions(QueryActionsRequest) returns (QueryActionsResponse);
+}
+
+// HistorySelector selects series, events or actions. Every set field must
+// match (AND); a repeated field matches any of its entries (OR); unset fields
+// match everything. An empty selector matches everything.
+message HistorySelector {
+    repeated string device_ids  = 1;
+    string          endpoint_id = 2; // Only with exactly one device_id.
+
+    // Devices and endpoints currently in this zone, including endpoints that
+    // override their device's zone. Membership is resolved at query time.
+    string zone_id = 3;
+
+    repeated Service.ServiceType service_types = 4;
+    repeated string              service_ids   = 5;
+
+    // Attribute IDs (series) or event IDs (events). Ignored by actions.
+    repeated string ids = 6;
+}
+
+// HistorySeriesKind is how a series is recorded and aggregated.
+enum HistorySeriesKind {
+    HISTORY_SERIES_KIND_UNDEFINED = 0;
+    HISTORY_SERIES_KIND_SAMPLE    = 1; // Numeric samples: mean, min, max, last.
+    HISTORY_SERIES_KIND_COUNTER   = 2; // Monotonic total: aggregated as increase.
+    HISTORY_SERIES_KIND_STATE     = 3; // Discrete values: transitions.
+}
+
+// HistorySeriesKey identifies a series.
+message HistorySeriesKey {
+    string device_id    = 1;
+    string endpoint_id  = 2;
+    string service_id   = 3;
+    string attribute_id = 4;
+}
+
+message HistorySeriesInfo {
+    HistorySeriesKey    key          = 1;
+    Service.ServiceType service_type = 2;
+    HistorySeriesKind   kind         = 3;
+    Unit                unit         = 4;
+    sint64              first_ms     = 5; // Oldest recorded value.
+    sint64              last_ms      = 6; // Newest recorded value.
+}
+
+message ListSeriesRequest {
+    HistorySelector selector = 1;
+}
+
+message ListSeriesResponse {
+    repeated HistorySeriesInfo series = 1;
+}
+
+message QuerySeriesRequest {
+    // Series matching any of these selectors are returned (OR).
+    repeated HistorySelector selectors = 1;
+    sint64 start_ms = 2;
+    sint64 end_ms   = 3; // Zero means now.
+
+    // Upper bound on the numeric points per series. Zero means a server
+    // default (1000).
+    uint32 max_points = 4;
+}
+
+enum HistoryResolution {
+    HISTORY_RESOLUTION_UNDEFINED = 0;
+    HISTORY_RESOLUTION_RAW       = 1;
+    HISTORY_RESOLUTION_MINUTE    = 2;
+    HISTORY_RESOLUTION_HOUR      = 3;
+}
+
+message QuerySeriesResponse {
+    HistoryResolution        resolution = 1; // The resolution numeric series used.
+    repeated HistorySeries   series     = 2;
+
+    // Periods within the range when the core was not running. Values must not
+    // be carried across these.
+    repeated HistoryGap gaps = 3;
+}
+
+message HistoryGap {
+    sint64 start_ms = 1;
+    sint64 end_ms   = 2;
+}
+
+// HistorySeries holds the values of one series. Exactly one of numeric and
+// states is set, according to kind.
+message HistorySeries {
+    HistorySeriesInfo info    = 1;
+    HistoryNumeric    numeric = 2;
+    HistoryStates     states  = 3;
+}
+
+// HistoryNumeric holds numeric points as parallel arrays. When bucket_ms is
+// zero they are the recorded samples: mean, min, max and last are all the
+// sample value. Otherwise each point summarises the bucket starting at ts_ms.
+// Buckets are aligned to multiples of bucket_ms (the first is cut to start at
+// start_ms), so they do not move when a live range's start does. Points are
+// oldest first. When a value was recorded before start_ms it is included as
+// the first point, stamped at start_ms, so the line starts at the range edge.
+message HistoryNumeric {
+    repeated sint64 ts_ms    = 1;
+    repeated double mean     = 2; // Time-weighted mean over the bucket.
+    repeated double min      = 3;
+    repeated double max      = 4;
+    repeated double last     = 5;
+    repeated double increase = 6; // Counters only: increase over the bucket (or since the previous sample).
+
+    // Bucket size, zero for samples as recorded. A series of RAW resolution
+    // is aggregated on the fly when it has more samples than max_points.
+    sint64 bucket_ms = 7;
+}
+
+// HistoryStates holds state transitions, oldest first. The value in effect at
+// start_ms, if any, is included as the first transition stamped at start_ms.
+// Values are text: "true"/"false" for bools, the option for enums.
+message HistoryStates {
+    repeated sint64 ts_ms  = 1;
+    repeated string values = 2;
+}
+
+message QueryEventsRequest {
+    HistorySelector selector   = 1;
+    sint64          start_ms   = 2;
+    sint64          end_ms     = 3; // Zero means now.
+    uint32          limit      = 4; // Zero means 100; at most 1000.
+    string          page_token = 5; // From a previous response.
+}
+
+message HistoryEvent {
+    sint64              ts_ms        = 1;
+    string              device_id    = 2;
+    string              endpoint_id  = 3;
+    string              service_id   = 4;
+    Service.ServiceType service_type = 5;
+    string              event_id     = 6;
+    repeated FieldValue fields       = 7;
+}
+
+message QueryEventsResponse {
+    repeated HistoryEvent events          = 1;
+    string                next_page_token = 2; // Empty when there are no more.
+}
+
+message QueryActionsRequest {
+    HistorySelector selector   = 1;
+    sint64          start_ms   = 2;
+    sint64          end_ms     = 3; // Zero means now.
+    uint32          limit      = 4; // Zero means 100; at most 1000.
+    string          page_token = 5;
+}
+
+message HistoryAction {
+    sint64 ts_ms       = 1;
+    string action_id   = 2;
+
+    // Who sent it: "user:<user id>", "client:<client id>" or "group:<group id>".
+    string origin      = 3;
+    // Display name of the origin at the time (user's name, client name).
+    string origin_name = 4;
+
+    string device_id   = 5;
+    string endpoint_id = 6;
+    string service_id  = 7;
+
+    oneof action {
+        WriteAction   write   = 8;
+        CommandAction command = 9;
+    }
+
+    ActionResponse.ActionStatus status  = 10; // Final status, UNDEFINED while pending.
+    string                      details = 11;
+    sint64                      done_ms = 12; // When the final status arrived; zero while pending.
+}
+
+message QueryActionsResponse {
+    repeated HistoryAction actions         = 1;
+    string                 next_page_token = 2;
+}

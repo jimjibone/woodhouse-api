@@ -43,6 +43,12 @@
 #       item:     list item field (name may be omitted).
 #       fields:   struct fields.
 #       min_items, max_items: list length constraints.
+#       history:  attributes only. How the history store records the value:
+#                 sample (numeric samples; int, float, duration), counter
+#                 (monotonic total aggregated as increase; int, float), state
+#                 (discrete transitions; bool, enum, text, int) or none (not
+#                 recorded). Default: sample for int, float and duration,
+#                 state for bool, enum and text, none for everything else.
 #     commands[]: { name, desc, features, params[], result[] }
 #     events[]:   { name, desc, features, fields[] }
 #
@@ -62,13 +68,13 @@ services:
       - { name: manufacturer,     type: text, desc: "Manufacturer." }
       - { name: serial_number,    type: text, desc: "Serial number." }
       - { name: firmware_version, type: text, desc: "Firmware version." }
-      - { name: web_url,          type: text, desc: "URL of the device's own web interface." }
+      - { name: web_url,          type: text, history: none, desc: "URL of the device's own web interface." }
 
   - name: online
     desc: Whether the device is reachable and when it was last seen.
     attributes:
       - { name: online,    type: bool, required: true }
-      - { name: last_seen, type: time, required: true }
+      - { name: last_seen, type: time, required: true, history: none }
 
   - name: identify
     desc: Makes the device identify itself, typically by flashing a light.
@@ -86,8 +92,8 @@ services:
       - { name: current_version, type: text }
       - { name: update_version,  type: text }
       - { name: updating,        type: bool }
-      - { name: progress,        type: int, min: 0, max: 100, step: 1, unit: percentage }
-      - { name: remaining,       type: duration, min: 0s, max: 1h, step: 1s }
+      - { name: progress,        type: int, min: 0, max: 100, step: 1, unit: percentage, history: none }
+      - { name: remaining,       type: duration, min: 0s, max: 1h, step: 1s, history: none }
     commands:
       - { name: start, desc: "Start installing the available update." }
 
@@ -222,8 +228,8 @@ services:
   - name: button
     desc: A momentary button. Each press is an event; last_event holds the latest for display.
     attributes:
-      - { name: last_event,    type: enum, required: true, desc: "Options are the event names this button emits." }
-      - { name: last_duration, type: duration, desc: "Hold duration of the last long press." }
+      - { name: last_event,    type: enum, required: true, history: none, desc: "Options are the event names this button emits." }
+      - { name: last_duration, type: duration, history: none, desc: "Hold duration of the last long press." }
     events:
       - { name: press }
       - { name: release }
@@ -283,7 +289,7 @@ services:
       - { name: voltage, type: float, unit: volts }
       - { name: current, type: float, unit: amps }
       - { name: power,   type: float, unit: watts }
-      - { name: energy,  type: float, unit: kilowatt_hours, desc: "Total energy since the device's counter last reset." }
+      - { name: energy,  type: float, unit: kilowatt_hours, history: counter, desc: "Total energy since the device's counter last reset." }
 
   - name: camera
     desc: A camera.
@@ -308,8 +314,8 @@ services:
       - { name: title,       type: text }
       - { name: artist,      type: text }
       - { name: album,       type: text }
-      - { name: elapsed,     type: duration }
-      - { name: duration,    type: duration }
+      - { name: elapsed,     type: duration, history: none }
+      - { name: duration,    type: duration, history: none }
       - { name: art,         type: image }
     commands:
       - { name: play }
@@ -365,7 +371,7 @@ services:
     attributes:
       - { name: state,      type: enum, required: true, options: [idle, open, busy] }
       - { name: ends,       type: time,     features: [timed_window] }
-      - { name: remaining,  type: duration, features: [timed_window] }
+      - { name: remaining,  type: duration, features: [timed_window], history: none }
       - { name: last_error, type: text }
       - name: recent
         type: list
@@ -404,8 +410,8 @@ services:
     desc: Lets another controller or ecosystem add this device (e.g. a Matter commissioning window).
     attributes:
       - { name: open, type: bool, required: true }
-      - { name: code, type: text }
-      - { name: qr,   type: text }
+      - { name: code, type: text, history: none }
+      - { name: qr,   type: text, history: none }
       - { name: ends, type: time }
     commands:
       - name: open

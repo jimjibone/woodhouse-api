@@ -136,6 +136,36 @@ services:
     desc: x
     attributes:
       - { name: v, type: text, unit: celsius }`, "unit only applies"},
+		{"invalid history", `
+version: 1
+services:
+  - name: a
+    desc: x
+    attributes:
+      - { name: v, type: float, history: sometimes }`, "invalid history"},
+		{"counter on bool", `
+version: 1
+services:
+  - name: a
+    desc: x
+    attributes:
+      - { name: v, type: bool, history: counter }`, "history counter only applies"},
+		{"sample on enum", `
+version: 1
+services:
+  - name: a
+    desc: x
+    attributes:
+      - { name: v, type: enum, options: [x], history: sample }`, "history sample only applies"},
+		{"history on event field", `
+version: 1
+services:
+  - name: a
+    desc: x
+    events:
+      - name: e
+        fields:
+          - { name: v, type: float, history: sample }`, "history only applies to attributes"},
 		{"unknown unit", `
 version: 1
 services:

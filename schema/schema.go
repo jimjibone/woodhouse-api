@@ -125,6 +125,42 @@ type Field struct {
 
 	Min, Max, Step                         *float64       `yaml:"-"`
 	MinDuration, MaxDuration, StepDuration *time.Duration `yaml:"-"`
+
+	// History is how the attribute is recorded, as written. Empty means the
+	// default for its type; use HistoryKind for the effective value.
+	History History `yaml:"history"`
+}
+
+// History is how an attribute's values are recorded by the history store.
+type History string
+
+const (
+	HistorySample  History = "sample"  // Numeric samples: mean, min, max, last.
+	HistoryCounter History = "counter" // Monotonic total, aggregated as increase.
+	HistoryState   History = "state"   // Discrete values: transitions.
+	HistoryNone    History = "none"    // Not recorded.
+)
+
+// DefaultHistory is how an attribute of type t is recorded when the schema
+// does not say (also used for attributes of open services).
+func DefaultHistory(t Type) History {
+	switch t {
+	case TypeInt, TypeFloat, TypeDuration:
+		return HistorySample
+	case TypeBool, TypeEnum, TypeText:
+		return HistoryState
+	default:
+		return HistoryNone
+	}
+}
+
+// HistoryKind is how the attribute is recorded: its history hint, or the
+// default for its type.
+func (f *Field) HistoryKind() History {
+	if f.History != "" {
+		return f.History
+	}
+	return DefaultHistory(f.Type)
 }
 
 // Load parses and validates the embedded schema.
@@ -297,6 +333,7 @@ func (srv *Service) validate(where string, fail func(string, ...any)) {
 		}
 		useFeatures(at, a.Features)
 		a.validate(at, true, fail)
+		a.validateHistory(at, fail)
 	}
 
 	names = map[string]bool{}
@@ -348,8 +385,32 @@ func validateFields(where string, fields []*Field, useFeatures func(string, []st
 		if f.Perms != "" {
 			fail("%s: perms only apply to attributes", at)
 		}
+		if f.History != "" {
+			fail("%s: history only applies to attributes", at)
+		}
 		useFeatures(at, f.Features)
 		f.validate(at, true, fail)
+	}
+}
+
+// validateHistory checks an attribute's history hint against its type.
+func (f *Field) validateHistory(at string, fail func(string, ...any)) {
+	switch f.History {
+	case "", HistoryNone:
+	case HistorySample:
+		if f.Type != TypeInt && f.Type != TypeFloat && f.Type != TypeDuration {
+			fail("%s: history sample only applies to int, float and duration", at)
+		}
+	case HistoryCounter:
+		if f.Type != TypeInt && f.Type != TypeFloat {
+			fail("%s: history counter only applies to int and float", at)
+		}
+	case HistoryState:
+		if f.Type != TypeBool && f.Type != TypeEnum && f.Type != TypeText && f.Type != TypeInt {
+			fail("%s: history state only applies to bool, enum, text and int", at)
+		}
+	default:
+		fail("%s: invalid history %q", at, f.History)
 	}
 }
 
@@ -369,6 +430,9 @@ func (f *Field) validate(at string, top bool, fail func(string, ...any)) {
 		}
 		if f.Perms != "" {
 			fail("%s: perms only apply to attributes", at)
+		}
+		if f.History != "" {
+			fail("%s: history only applies to top-level attributes", at)
 		}
 	}
 	if f.Required && len(f.Features) > 0 {
