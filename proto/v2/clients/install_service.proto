@@ -1,0 +1,260 @@
+syntax = "proto3";
+
+package woodhouse.api.v2.clients;
+option go_package = "github.com/jimjibone/woodhouse-api/go/v2/clients;clientsapi";
+
+// ClientInstallService installs official woodhouse clients (bridges and
+// reactors) as containers, from a signed catalogue, using podman or Docker on
+// the host running woodhouse-core. It is called with admin access tokens only.
+//
+// Times are milliseconds since the Unix epoch (UTC) throughout.
+service ClientInstallService {
+    // Report whether a container engine is available to core.
+    rpc GetEngineStatus(GetEngineStatusRequest) returns (GetEngineStatusResponse);
+
+    // Get the catalogue of installable clients. It is served from the cache
+    // when the latest fetch failed; see last_error.
+    rpc GetCatalogue(GetCatalogueRequest) returns (GetCatalogueResponse);
+
+    // Install a client from the catalogue and start it.
+    rpc Install(InstallRequest) returns (InstallResponse);
+
+    // Change an installed client's config and device paths. The container is
+    // recreated with the new settings; its data is kept.
+    rpc ConfigureClient(ConfigureClientRequest) returns (ConfigureClientResponse);
+
+    // Remove an installed client and its container.
+    rpc Uninstall(UninstallRequest) returns (UninstallResponse);
+
+    // Start an installed client and keep it running.
+    rpc StartClient(StartClientRequest) returns (StartClientResponse);
+
+    // Stop an installed client and keep it stopped.
+    rpc StopClient(StopClientRequest) returns (StopClientResponse);
+
+    // Stop then start an installed client.
+    rpc RestartClient(RestartClientRequest) returns (RestartClientResponse);
+
+    // List the installed clients.
+    rpc ListInstalled(ListInstalledRequest) returns (ListInstalledResponse);
+
+    // Stream the log output of an installed client's container.
+    rpc StreamLogs(StreamLogsRequest) returns (stream LogLine);
+}
+
+message GetEngineStatusRequest {}
+
+enum EngineKind {
+    ENGINE_KIND_UNSPECIFIED = 0;
+    ENGINE_KIND_PODMAN      = 1;
+    ENGINE_KIND_DOCKER      = 2;
+}
+
+message GetEngineStatusResponse {
+    EngineKind kind        = 1;
+    string     version     = 2;
+    string     socket_path = 3;
+    bool       rootless    = 4;
+    bool       available   = 5;
+    string     error       = 6; // Why the engine is unavailable; empty when available.
+
+    // Things the admin should know, e.g. that a rootful Docker engine makes
+    // core root-equivalent.
+    repeated string warnings = 7;
+}
+
+message GetCatalogueRequest {
+    bool refresh = 1; // Fetch now instead of using the cache.
+}
+
+message GetCatalogueResponse {
+    string channel = 1;
+    uint64 serial  = 2;
+
+    sint64 issued_ms     = 3; // When the catalogue was signed.
+    sint64 expires_ms    = 4;
+    sint64 fetched_at_ms = 5; // When core last fetched it successfully.
+
+    // The last fetch failure, empty if the last fetch succeeded. The
+    // catalogue may still be served from the cache.
+    string last_error = 6;
+
+    repeated CatalogueClient clients = 7;
+}
+
+message CatalogueClient {
+    string id          = 1;
+    string name        = 2;
+    string kind        = 3; // "bridge" or "reactor".
+    string description = 4;
+    string publisher   = 5; // "official" for now.
+
+    repeated CatalogueVersion versions = 6;
+
+    string installed_version = 7; // Empty if not installed.
+}
+
+message CatalogueVersion {
+    string version = 1;
+    string image   = 2; // Image reference pinned by digest.
+    sint64 published_ms = 3;
+
+    string core_api = 4; // Constraint on the core API version.
+
+    bool   compatible          = 5; // core_api is satisfied by this core.
+    string incompatible_reason = 6;
+
+    bool revoked = 7;
+
+    ClientPermissions permissions = 8;
+
+    // JSON Schema text describing the client's config, rendered by UIs.
+    string config_schema_json = 9;
+}
+
+message ClientPermissions {
+    string network = 1; // "none", "outbound" or "host".
+
+    repeated DevicePermission devices = 2;
+}
+
+message DevicePermission {
+    string kind        = 1; // e.g. "serial".
+    string description = 2;
+}
+
+message InstallRequest {
+    string client_id = 1;
+
+    // Empty means the latest compatible stable version, or the latest
+    // compatible version if the channel has no stable one.
+    string version = 2;
+
+    // An object matching the version's config_schema_json. Empty means
+    // defaults.
+    string config_json = 3;
+
+    // Host device paths for the granted device permissions, in manifest
+    // order.
+    repeated string device_paths = 4;
+
+    // Must be true; the caller confirms it showed the permissions.
+    bool accept_permissions = 5;
+}
+
+message InstallResponse {
+    InstalledClient client = 1;
+}
+
+message ConfigureClientRequest {
+    string client_id = 1;
+
+    // An object matching the installed version's config_schema_json. Empty
+    // means defaults.
+    string config_json = 2;
+
+    // Host device paths for the granted device permissions, in manifest
+    // order.
+    repeated string device_paths = 3;
+}
+
+message ConfigureClientResponse {
+    InstalledClient client = 1;
+}
+
+message UninstallRequest {
+    string client_id = 1;
+    bool   keep_data = 2;
+}
+
+message UninstallResponse {}
+
+message StartClientRequest {
+    string client_id = 1;
+}
+
+message StartClientResponse {
+    InstalledClient client = 1;
+}
+
+message StopClientRequest {
+    string client_id = 1;
+}
+
+message StopClientResponse {
+    InstalledClient client = 1;
+}
+
+message RestartClientRequest {
+    string client_id = 1;
+}
+
+message RestartClientResponse {
+    InstalledClient client = 1;
+}
+
+message ListInstalledRequest {}
+
+message ListInstalledResponse {
+    repeated InstalledClient clients = 1;
+}
+
+message InstalledClient {
+    string client_id = 1;
+    string name      = 2;
+    string kind      = 3; // "bridge" or "reactor".
+    string version   = 4;
+    string image     = 5; // Image reference pinned by digest.
+
+    string          config_json  = 6;
+    repeated string device_paths = 7;
+    ClientPermissions permissions  = 8;
+
+    bool   desired_running = 9;
+    sint64 installed_at_ms = 10;
+    sint64 updated_at_ms   = 11;
+
+    ContainerState state = 12;
+}
+
+enum ContainerStatus {
+    CONTAINER_STATUS_UNSPECIFIED = 0;
+    CONTAINER_STATUS_MISSING     = 1; // No container yet, or it was removed.
+    CONTAINER_STATUS_CREATED     = 2;
+    CONTAINER_STATUS_RUNNING     = 3;
+    CONTAINER_STATUS_RESTARTING  = 4;
+    CONTAINER_STATUS_EXITED      = 5;
+    CONTAINER_STATUS_PULLING     = 6;
+    CONTAINER_STATUS_ERROR       = 7;
+}
+
+message ContainerState {
+    ContainerStatus status       = 1;
+    string          container_id = 2;
+    sint64          started_at_ms  = 3;
+    sint64          finished_at_ms = 4;
+    int32           exit_code      = 5;
+    int32           restart_count  = 6;
+
+    // The last reconcile or engine error for this client.
+    string error = 7;
+}
+
+message StreamLogsRequest {
+    string client_id  = 1;
+    int32  tail       = 2; // Lines from the end; zero means the engine default (100).
+    bool   follow     = 3;
+    bool   timestamps = 4;
+}
+
+enum LogStream {
+    LOG_STREAM_UNSPECIFIED = 0;
+    LOG_STREAM_STDOUT      = 1;
+    LOG_STREAM_STDERR      = 2;
+}
+
+message LogLine {
+    LogStream stream  = 1;
+    sint64    time_ms = 2; // Zero if timestamps were not requested.
+    string    line    = 3; // No trailing newline.
+}
