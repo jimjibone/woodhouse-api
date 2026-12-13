@@ -27,6 +27,16 @@ service AuthService {
     //    further message with data = Encrypt(refresh token), each AES-256-GCM
     //    encrypted under the session key. On deny/timeout it returns
     //    PermissionDenied and sends nothing.
+    //
+    // Token variant: a client installed by core is given a single-use install
+    // token out of band. Steps 1 and 2 are the same. In step 3 the client also
+    // sends token_proof = HMAC-SHA256(K, "client" || T), where K is derived by
+    // HKDF from the ECDH secret with the token as salt, and T is a hash of the
+    // handshake transcript. The token itself is never sent. If the server
+    // accepts the proof it skips the user step (6 and 7), spends the token and
+    // sends Confirmed with token_proof = HMAC-SHA256(K, "server" || T), so the
+    // client knows the server holds the token. A bad proof returns
+    // PermissionDenied with no fallback to the SAS flow.
     rpc Pair (stream PairRequest) returns (stream PairResponse);
 
     // Refresh session auth tokens. Should be called regularly before tokens
@@ -47,6 +57,7 @@ message PairRequest {
     string client_version     = 5; // Only needed in the first message.
     bytes  client_pubkey      = 6; // Ephemeral X25519 public key PKa (first message).
     bytes  client_nonce       = 7; // 32-byte SAS nonce Na.
+    bytes  token_proof        = 8; // Install token proof; sent with client_nonce.
     reserved 2;                    // was 'bytes data' (PAKE handshake blob).
     reserved "data";
 }
@@ -64,6 +75,7 @@ message PairResponse {
     bytes server_pubkey = 3; // Ephemeral X25519 public key PKb (KeyExchange).
     bytes commitment    = 4; // SHA-256 commitment to server_nonce (KeyExchange).
     bytes server_nonce  = 5; // 32-byte SAS nonce Nb, revealed (Reveal).
+    bytes token_proof   = 6; // Server proof of the install token (Confirmed).
 }
 
 message RefreshRequest {

@@ -52,6 +52,16 @@ type AuthServiceClient interface {
 	//     further message with data = Encrypt(refresh token), each AES-256-GCM
 	//     encrypted under the session key. On deny/timeout it returns
 	//     PermissionDenied and sends nothing.
+	//
+	// Token variant: a client installed by core is given a single-use install
+	// token out of band. Steps 1 and 2 are the same. In step 3 the client also
+	// sends token_proof = HMAC-SHA256(K, "client" || T), where K is derived by
+	// HKDF from the ECDH secret with the token as salt, and T is a hash of the
+	// handshake transcript. The token itself is never sent. If the server
+	// accepts the proof it skips the user step (6 and 7), spends the token and
+	// sends Confirmed with token_proof = HMAC-SHA256(K, "server" || T), so the
+	// client knows the server holds the token. A bad proof returns
+	// PermissionDenied with no fallback to the SAS flow.
 	Pair(ctx context.Context, opts ...grpc.CallOption) (grpc.BidiStreamingClient[PairRequest, PairResponse], error)
 	// Refresh session auth tokens. Should be called regularly before tokens
 	// expire.
@@ -140,6 +150,16 @@ type AuthServiceServer interface {
 	//     further message with data = Encrypt(refresh token), each AES-256-GCM
 	//     encrypted under the session key. On deny/timeout it returns
 	//     PermissionDenied and sends nothing.
+	//
+	// Token variant: a client installed by core is given a single-use install
+	// token out of band. Steps 1 and 2 are the same. In step 3 the client also
+	// sends token_proof = HMAC-SHA256(K, "client" || T), where K is derived by
+	// HKDF from the ECDH secret with the token as salt, and T is a hash of the
+	// handshake transcript. The token itself is never sent. If the server
+	// accepts the proof it skips the user step (6 and 7), spends the token and
+	// sends Confirmed with token_proof = HMAC-SHA256(K, "server" || T), so the
+	// client knows the server holds the token. A bad proof returns
+	// PermissionDenied with no fallback to the SAS flow.
 	Pair(grpc.BidiStreamingServer[PairRequest, PairResponse]) error
 	// Refresh session auth tokens. Should be called regularly before tokens
 	// expire.

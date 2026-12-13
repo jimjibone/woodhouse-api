@@ -84,6 +84,7 @@ type PairRequest struct {
 	ClientVersion     string                 `protobuf:"bytes,5,opt,name=client_version,json=clientVersion,proto3" json:"client_version,omitempty"`             // Only needed in the first message.
 	ClientPubkey      []byte                 `protobuf:"bytes,6,opt,name=client_pubkey,json=clientPubkey,proto3" json:"client_pubkey,omitempty"`                // Ephemeral X25519 public key PKa (first message).
 	ClientNonce       []byte                 `protobuf:"bytes,7,opt,name=client_nonce,json=clientNonce,proto3" json:"client_nonce,omitempty"`                   // 32-byte SAS nonce Na.
+	TokenProof        []byte                 `protobuf:"bytes,8,opt,name=token_proof,json=tokenProof,proto3" json:"token_proof,omitempty"`                      // Install token proof; sent with client_nonce.
 	unknownFields     protoimpl.UnknownFields
 	sizeCache         protoimpl.SizeCache
 }
@@ -160,6 +161,13 @@ func (x *PairRequest) GetClientNonce() []byte {
 	return nil
 }
 
+func (x *PairRequest) GetTokenProof() []byte {
+	if x != nil {
+		return x.TokenProof
+	}
+	return nil
+}
+
 type PairResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	State         PairResponse_State     `protobuf:"varint,1,opt,name=state,proto3,enum=woodhouse.api.v2.clients.PairResponse_State" json:"state,omitempty"`
@@ -167,6 +175,7 @@ type PairResponse struct {
 	ServerPubkey  []byte                 `protobuf:"bytes,3,opt,name=server_pubkey,json=serverPubkey,proto3" json:"server_pubkey,omitempty"` // Ephemeral X25519 public key PKb (KeyExchange).
 	Commitment    []byte                 `protobuf:"bytes,4,opt,name=commitment,proto3" json:"commitment,omitempty"`                         // SHA-256 commitment to server_nonce (KeyExchange).
 	ServerNonce   []byte                 `protobuf:"bytes,5,opt,name=server_nonce,json=serverNonce,proto3" json:"server_nonce,omitempty"`    // 32-byte SAS nonce Nb, revealed (Reveal).
+	TokenProof    []byte                 `protobuf:"bytes,6,opt,name=token_proof,json=tokenProof,proto3" json:"token_proof,omitempty"`       // Server proof of the install token (Confirmed).
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -232,6 +241,13 @@ func (x *PairResponse) GetCommitment() []byte {
 func (x *PairResponse) GetServerNonce() []byte {
 	if x != nil {
 		return x.ServerNonce
+	}
+	return nil
+}
+
+func (x *PairResponse) GetTokenProof() []byte {
+	if x != nil {
+		return x.TokenProof
 	}
 	return nil
 }
@@ -488,7 +504,7 @@ var File_clients_auth_service_proto protoreflect.FileDescriptor
 
 const file_clients_auth_service_proto_rawDesc = "" +
 	"\n" +
-	"\x1aclients/auth_service.proto\x12\x18woodhouse.api.v2.clients\"\xf5\x01\n" +
+	"\x1aclients/auth_service.proto\x12\x18woodhouse.api.v2.clients\"\x96\x02\n" +
 	"\vPairRequest\x12\x1b\n" +
 	"\tclient_id\x18\x01 \x01(\tR\bclientId\x12\x1f\n" +
 	"\vclient_name\x18\x03 \x01(\tR\n" +
@@ -496,7 +512,9 @@ const file_clients_auth_service_proto_rawDesc = "" +
 	"\x12client_description\x18\x04 \x01(\tR\x11clientDescription\x12%\n" +
 	"\x0eclient_version\x18\x05 \x01(\tR\rclientVersion\x12#\n" +
 	"\rclient_pubkey\x18\x06 \x01(\fR\fclientPubkey\x12!\n" +
-	"\fclient_nonce\x18\a \x01(\fR\vclientNonceJ\x04\b\x02\x10\x03R\x04data\"\x9f\x02\n" +
+	"\fclient_nonce\x18\a \x01(\fR\vclientNonce\x12\x1f\n" +
+	"\vtoken_proof\x18\b \x01(\fR\n" +
+	"tokenProofJ\x04\b\x02\x10\x03R\x04data\"\xc0\x02\n" +
 	"\fPairResponse\x12B\n" +
 	"\x05state\x18\x01 \x01(\x0e2,.woodhouse.api.v2.clients.PairResponse.StateR\x05state\x12\x12\n" +
 	"\x04data\x18\x02 \x01(\fR\x04data\x12#\n" +
@@ -504,7 +522,9 @@ const file_clients_auth_service_proto_rawDesc = "" +
 	"\n" +
 	"commitment\x18\x04 \x01(\fR\n" +
 	"commitment\x12!\n" +
-	"\fserver_nonce\x18\x05 \x01(\fR\vserverNonce\"O\n" +
+	"\fserver_nonce\x18\x05 \x01(\fR\vserverNonce\x12\x1f\n" +
+	"\vtoken_proof\x18\x06 \x01(\fR\n" +
+	"tokenProof\"O\n" +
 	"\x05State\x12\r\n" +
 	"\tUndefined\x10\x00\x12\v\n" +
 	"\aPending\x10\x01\x12\x0f\n" +

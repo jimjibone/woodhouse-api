@@ -70,6 +70,59 @@ func (EngineKind) EnumDescriptor() ([]byte, []int) {
 	return file_clients_install_service_proto_rawDescGZIP(), []int{0}
 }
 
+type DataOnUninstall int32
+
+const (
+	DataOnUninstall_DATA_ON_UNINSTALL_UNSPECIFIED DataOnUninstall = 0
+	// Remove the containers only. The data volume, the client record and its
+	// credentials stay, and a reinstall reconnects as before.
+	DataOnUninstall_DATA_ON_UNINSTALL_KEEP DataOnUninstall = 1
+	// Also remove the data volume, revoke the client's credentials and
+	// delete its client record and devices.
+	DataOnUninstall_DATA_ON_UNINSTALL_DELETE DataOnUninstall = 2
+)
+
+// Enum value maps for DataOnUninstall.
+var (
+	DataOnUninstall_name = map[int32]string{
+		0: "DATA_ON_UNINSTALL_UNSPECIFIED",
+		1: "DATA_ON_UNINSTALL_KEEP",
+		2: "DATA_ON_UNINSTALL_DELETE",
+	}
+	DataOnUninstall_value = map[string]int32{
+		"DATA_ON_UNINSTALL_UNSPECIFIED": 0,
+		"DATA_ON_UNINSTALL_KEEP":        1,
+		"DATA_ON_UNINSTALL_DELETE":      2,
+	}
+)
+
+func (x DataOnUninstall) Enum() *DataOnUninstall {
+	p := new(DataOnUninstall)
+	*p = x
+	return p
+}
+
+func (x DataOnUninstall) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (DataOnUninstall) Descriptor() protoreflect.EnumDescriptor {
+	return file_clients_install_service_proto_enumTypes[1].Descriptor()
+}
+
+func (DataOnUninstall) Type() protoreflect.EnumType {
+	return &file_clients_install_service_proto_enumTypes[1]
+}
+
+func (x DataOnUninstall) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use DataOnUninstall.Descriptor instead.
+func (DataOnUninstall) EnumDescriptor() ([]byte, []int) {
+	return file_clients_install_service_proto_rawDescGZIP(), []int{1}
+}
+
 type ContainerStatus int32
 
 const (
@@ -118,11 +171,11 @@ func (x ContainerStatus) String() string {
 }
 
 func (ContainerStatus) Descriptor() protoreflect.EnumDescriptor {
-	return file_clients_install_service_proto_enumTypes[1].Descriptor()
+	return file_clients_install_service_proto_enumTypes[2].Descriptor()
 }
 
 func (ContainerStatus) Type() protoreflect.EnumType {
-	return &file_clients_install_service_proto_enumTypes[1]
+	return &file_clients_install_service_proto_enumTypes[2]
 }
 
 func (x ContainerStatus) Number() protoreflect.EnumNumber {
@@ -131,7 +184,7 @@ func (x ContainerStatus) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ContainerStatus.Descriptor instead.
 func (ContainerStatus) EnumDescriptor() ([]byte, []int) {
-	return file_clients_install_service_proto_rawDescGZIP(), []int{1}
+	return file_clients_install_service_proto_rawDescGZIP(), []int{2}
 }
 
 type LogStream int32
@@ -167,11 +220,11 @@ func (x LogStream) String() string {
 }
 
 func (LogStream) Descriptor() protoreflect.EnumDescriptor {
-	return file_clients_install_service_proto_enumTypes[2].Descriptor()
+	return file_clients_install_service_proto_enumTypes[3].Descriptor()
 }
 
 func (LogStream) Type() protoreflect.EnumType {
-	return &file_clients_install_service_proto_enumTypes[2]
+	return &file_clients_install_service_proto_enumTypes[3]
 }
 
 func (x LogStream) Number() protoreflect.EnumNumber {
@@ -180,7 +233,7 @@ func (x LogStream) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use LogStream.Descriptor instead.
 func (LogStream) EnumDescriptor() ([]byte, []int) {
-	return file_clients_install_service_proto_rawDescGZIP(), []int{2}
+	return file_clients_install_service_proto_rawDescGZIP(), []int{3}
 }
 
 type GetEngineStatusRequest struct {
@@ -770,6 +823,12 @@ type InstallRequest struct {
 	DevicePaths []string `protobuf:"bytes,4,rep,name=device_paths,json=devicePaths,proto3" json:"device_paths,omitempty"`
 	// Must be true; the caller confirms it showed the permissions.
 	AcceptPermissions bool `protobuf:"varint,5,opt,name=accept_permissions,json=acceptPermissions,proto3" json:"accept_permissions,omitempty"`
+	// The woodhouse client id to run as. Empty means client_id. Setting it
+	// explicitly to the id of an existing paired client takes that client
+	// over: token pairing replaces its credentials, its devices stay, and
+	// the old process loses access. Left empty, an existing paired client
+	// with the same id makes the install fail with ALREADY_EXISTS.
+	WoodhouseClientId string `protobuf:"bytes,6,opt,name=woodhouse_client_id,json=woodhouseClientId,proto3" json:"woodhouse_client_id,omitempty"`
 	unknownFields     protoimpl.UnknownFields
 	sizeCache         protoimpl.SizeCache
 }
@@ -837,6 +896,13 @@ func (x *InstallRequest) GetAcceptPermissions() bool {
 		return x.AcceptPermissions
 	}
 	return false
+}
+
+func (x *InstallRequest) GetWoodhouseClientId() string {
+	if x != nil {
+		return x.WoodhouseClientId
+	}
+	return ""
 }
 
 type InstallResponse struct {
@@ -992,9 +1058,10 @@ func (x *ConfigureClientResponse) GetClient() *InstalledClient {
 }
 
 type UninstallRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	ClientId      string                 `protobuf:"bytes,1,opt,name=client_id,json=clientId,proto3" json:"client_id,omitempty"`
-	KeepData      bool                   `protobuf:"varint,2,opt,name=keep_data,json=keepData,proto3" json:"keep_data,omitempty"`
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	ClientId string                 `protobuf:"bytes,1,opt,name=client_id,json=clientId,proto3" json:"client_id,omitempty"`
+	// Required: UNSPECIFIED is refused so no caller deletes by default.
+	Data          DataOnUninstall `protobuf:"varint,3,opt,name=data,proto3,enum=woodhouse.api.v2.clients.DataOnUninstall" json:"data,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1036,11 +1103,11 @@ func (x *UninstallRequest) GetClientId() string {
 	return ""
 }
 
-func (x *UninstallRequest) GetKeepData() bool {
+func (x *UninstallRequest) GetData() DataOnUninstall {
 	if x != nil {
-		return x.KeepData
+		return x.Data
 	}
-	return false
+	return DataOnUninstall_DATA_ON_UNINSTALL_UNSPECIFIED
 }
 
 type UninstallResponse struct {
@@ -1437,8 +1504,11 @@ type InstalledClient struct {
 	InstalledAtMs  int64                  `protobuf:"zigzag64,10,opt,name=installed_at_ms,json=installedAtMs,proto3" json:"installed_at_ms,omitempty"`
 	UpdatedAtMs    int64                  `protobuf:"zigzag64,11,opt,name=updated_at_ms,json=updatedAtMs,proto3" json:"updated_at_ms,omitempty"`
 	State          *ContainerState        `protobuf:"bytes,12,opt,name=state,proto3" json:"state,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// The woodhouse client id the client runs as; client_id unless the
+	// install set another.
+	WoodhouseClientId string `protobuf:"bytes,13,opt,name=woodhouse_client_id,json=woodhouseClientId,proto3" json:"woodhouse_client_id,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *InstalledClient) Reset() {
@@ -1553,6 +1623,13 @@ func (x *InstalledClient) GetState() *ContainerState {
 		return x.State
 	}
 	return nil
+}
+
+func (x *InstalledClient) GetWoodhouseClientId() string {
+	if x != nil {
+		return x.WoodhouseClientId
+	}
+	return ""
 }
 
 type ContainerState struct {
@@ -1907,14 +1984,15 @@ const file_clients_install_service_proto_rawDesc = "" +
 	"\adevices\x18\x02 \x03(\v2*.woodhouse.api.v2.clients.DevicePermissionR\adevices\"H\n" +
 	"\x10DevicePermission\x12\x12\n" +
 	"\x04kind\x18\x01 \x01(\tR\x04kind\x12 \n" +
-	"\vdescription\x18\x02 \x01(\tR\vdescription\"\xba\x01\n" +
+	"\vdescription\x18\x02 \x01(\tR\vdescription\"\xea\x01\n" +
 	"\x0eInstallRequest\x12\x1b\n" +
 	"\tclient_id\x18\x01 \x01(\tR\bclientId\x12\x18\n" +
 	"\aversion\x18\x02 \x01(\tR\aversion\x12\x1f\n" +
 	"\vconfig_json\x18\x03 \x01(\tR\n" +
 	"configJson\x12!\n" +
 	"\fdevice_paths\x18\x04 \x03(\tR\vdevicePaths\x12-\n" +
-	"\x12accept_permissions\x18\x05 \x01(\bR\x11acceptPermissions\"T\n" +
+	"\x12accept_permissions\x18\x05 \x01(\bR\x11acceptPermissions\x12.\n" +
+	"\x13woodhouse_client_id\x18\x06 \x01(\tR\x11woodhouseClientId\"T\n" +
 	"\x0fInstallResponse\x12A\n" +
 	"\x06client\x18\x01 \x01(\v2).woodhouse.api.v2.clients.InstalledClientR\x06client\"y\n" +
 	"\x16ConfigureClientRequest\x12\x1b\n" +
@@ -1923,10 +2001,10 @@ const file_clients_install_service_proto_rawDesc = "" +
 	"configJson\x12!\n" +
 	"\fdevice_paths\x18\x03 \x03(\tR\vdevicePaths\"\\\n" +
 	"\x17ConfigureClientResponse\x12A\n" +
-	"\x06client\x18\x01 \x01(\v2).woodhouse.api.v2.clients.InstalledClientR\x06client\"L\n" +
+	"\x06client\x18\x01 \x01(\v2).woodhouse.api.v2.clients.InstalledClientR\x06client\"\x7f\n" +
 	"\x10UninstallRequest\x12\x1b\n" +
-	"\tclient_id\x18\x01 \x01(\tR\bclientId\x12\x1b\n" +
-	"\tkeep_data\x18\x02 \x01(\bR\bkeepData\"\x13\n" +
+	"\tclient_id\x18\x01 \x01(\tR\bclientId\x12=\n" +
+	"\x04data\x18\x03 \x01(\x0e2).woodhouse.api.v2.clients.DataOnUninstallR\x04dataJ\x04\b\x02\x10\x03R\tkeep_data\"\x13\n" +
 	"\x11UninstallResponse\"1\n" +
 	"\x12StartClientRequest\x12\x1b\n" +
 	"\tclient_id\x18\x01 \x01(\tR\bclientId\"X\n" +
@@ -1942,7 +2020,7 @@ const file_clients_install_service_proto_rawDesc = "" +
 	"\x06client\x18\x01 \x01(\v2).woodhouse.api.v2.clients.InstalledClientR\x06client\"\x16\n" +
 	"\x14ListInstalledRequest\"\\\n" +
 	"\x15ListInstalledResponse\x12C\n" +
-	"\aclients\x18\x01 \x03(\v2).woodhouse.api.v2.clients.InstalledClientR\aclients\"\xce\x03\n" +
+	"\aclients\x18\x01 \x03(\v2).woodhouse.api.v2.clients.InstalledClientR\aclients\"\xfe\x03\n" +
 	"\x0fInstalledClient\x12\x1b\n" +
 	"\tclient_id\x18\x01 \x01(\tR\bclientId\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x12\n" +
@@ -1957,7 +2035,8 @@ const file_clients_install_service_proto_rawDesc = "" +
 	"\x0finstalled_at_ms\x18\n" +
 	" \x01(\x12R\rinstalledAtMs\x12\"\n" +
 	"\rupdated_at_ms\x18\v \x01(\x12R\vupdatedAtMs\x12>\n" +
-	"\x05state\x18\f \x01(\v2(.woodhouse.api.v2.clients.ContainerStateR\x05state\"\xd4\x02\n" +
+	"\x05state\x18\f \x01(\v2(.woodhouse.api.v2.clients.ContainerStateR\x05state\x12.\n" +
+	"\x13woodhouse_client_id\x18\r \x01(\tR\x11woodhouseClientId\"\xd4\x02\n" +
 	"\x0eContainerState\x12A\n" +
 	"\x06status\x18\x01 \x01(\x0e2).woodhouse.api.v2.clients.ContainerStatusR\x06status\x12!\n" +
 	"\fcontainer_id\x18\x02 \x01(\tR\vcontainerId\x12\"\n" +
@@ -1990,7 +2069,11 @@ const file_clients_install_service_proto_rawDesc = "" +
 	"EngineKind\x12\x1b\n" +
 	"\x17ENGINE_KIND_UNSPECIFIED\x10\x00\x12\x16\n" +
 	"\x12ENGINE_KIND_PODMAN\x10\x01\x12\x16\n" +
-	"\x12ENGINE_KIND_DOCKER\x10\x02*\x85\x02\n" +
+	"\x12ENGINE_KIND_DOCKER\x10\x02*n\n" +
+	"\x0fDataOnUninstall\x12!\n" +
+	"\x1dDATA_ON_UNINSTALL_UNSPECIFIED\x10\x00\x12\x1a\n" +
+	"\x16DATA_ON_UNINSTALL_KEEP\x10\x01\x12\x1c\n" +
+	"\x18DATA_ON_UNINSTALL_DELETE\x10\x02*\x85\x02\n" +
 	"\x0fContainerStatus\x12 \n" +
 	"\x1cCONTAINER_STATUS_UNSPECIFIED\x10\x00\x12\x1c\n" +
 	"\x18CONTAINER_STATUS_MISSING\x10\x01\x12\x1c\n" +
@@ -2030,82 +2113,84 @@ func file_clients_install_service_proto_rawDescGZIP() []byte {
 	return file_clients_install_service_proto_rawDescData
 }
 
-var file_clients_install_service_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
+var file_clients_install_service_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
 var file_clients_install_service_proto_msgTypes = make([]protoimpl.MessageInfo, 27)
 var file_clients_install_service_proto_goTypes = []any{
 	(EngineKind)(0),                 // 0: woodhouse.api.v2.clients.EngineKind
-	(ContainerStatus)(0),            // 1: woodhouse.api.v2.clients.ContainerStatus
-	(LogStream)(0),                  // 2: woodhouse.api.v2.clients.LogStream
-	(*GetEngineStatusRequest)(nil),  // 3: woodhouse.api.v2.clients.GetEngineStatusRequest
-	(*GetEngineStatusResponse)(nil), // 4: woodhouse.api.v2.clients.GetEngineStatusResponse
-	(*GetCatalogueRequest)(nil),     // 5: woodhouse.api.v2.clients.GetCatalogueRequest
-	(*GetCatalogueResponse)(nil),    // 6: woodhouse.api.v2.clients.GetCatalogueResponse
-	(*CatalogueClient)(nil),         // 7: woodhouse.api.v2.clients.CatalogueClient
-	(*CatalogueVersion)(nil),        // 8: woodhouse.api.v2.clients.CatalogueVersion
-	(*ClientPermissions)(nil),       // 9: woodhouse.api.v2.clients.ClientPermissions
-	(*DevicePermission)(nil),        // 10: woodhouse.api.v2.clients.DevicePermission
-	(*InstallRequest)(nil),          // 11: woodhouse.api.v2.clients.InstallRequest
-	(*InstallResponse)(nil),         // 12: woodhouse.api.v2.clients.InstallResponse
-	(*ConfigureClientRequest)(nil),  // 13: woodhouse.api.v2.clients.ConfigureClientRequest
-	(*ConfigureClientResponse)(nil), // 14: woodhouse.api.v2.clients.ConfigureClientResponse
-	(*UninstallRequest)(nil),        // 15: woodhouse.api.v2.clients.UninstallRequest
-	(*UninstallResponse)(nil),       // 16: woodhouse.api.v2.clients.UninstallResponse
-	(*StartClientRequest)(nil),      // 17: woodhouse.api.v2.clients.StartClientRequest
-	(*StartClientResponse)(nil),     // 18: woodhouse.api.v2.clients.StartClientResponse
-	(*StopClientRequest)(nil),       // 19: woodhouse.api.v2.clients.StopClientRequest
-	(*StopClientResponse)(nil),      // 20: woodhouse.api.v2.clients.StopClientResponse
-	(*RestartClientRequest)(nil),    // 21: woodhouse.api.v2.clients.RestartClientRequest
-	(*RestartClientResponse)(nil),   // 22: woodhouse.api.v2.clients.RestartClientResponse
-	(*ListInstalledRequest)(nil),    // 23: woodhouse.api.v2.clients.ListInstalledRequest
-	(*ListInstalledResponse)(nil),   // 24: woodhouse.api.v2.clients.ListInstalledResponse
-	(*InstalledClient)(nil),         // 25: woodhouse.api.v2.clients.InstalledClient
-	(*ContainerState)(nil),          // 26: woodhouse.api.v2.clients.ContainerState
-	(*PullProgress)(nil),            // 27: woodhouse.api.v2.clients.PullProgress
-	(*StreamLogsRequest)(nil),       // 28: woodhouse.api.v2.clients.StreamLogsRequest
-	(*LogLine)(nil),                 // 29: woodhouse.api.v2.clients.LogLine
+	(DataOnUninstall)(0),            // 1: woodhouse.api.v2.clients.DataOnUninstall
+	(ContainerStatus)(0),            // 2: woodhouse.api.v2.clients.ContainerStatus
+	(LogStream)(0),                  // 3: woodhouse.api.v2.clients.LogStream
+	(*GetEngineStatusRequest)(nil),  // 4: woodhouse.api.v2.clients.GetEngineStatusRequest
+	(*GetEngineStatusResponse)(nil), // 5: woodhouse.api.v2.clients.GetEngineStatusResponse
+	(*GetCatalogueRequest)(nil),     // 6: woodhouse.api.v2.clients.GetCatalogueRequest
+	(*GetCatalogueResponse)(nil),    // 7: woodhouse.api.v2.clients.GetCatalogueResponse
+	(*CatalogueClient)(nil),         // 8: woodhouse.api.v2.clients.CatalogueClient
+	(*CatalogueVersion)(nil),        // 9: woodhouse.api.v2.clients.CatalogueVersion
+	(*ClientPermissions)(nil),       // 10: woodhouse.api.v2.clients.ClientPermissions
+	(*DevicePermission)(nil),        // 11: woodhouse.api.v2.clients.DevicePermission
+	(*InstallRequest)(nil),          // 12: woodhouse.api.v2.clients.InstallRequest
+	(*InstallResponse)(nil),         // 13: woodhouse.api.v2.clients.InstallResponse
+	(*ConfigureClientRequest)(nil),  // 14: woodhouse.api.v2.clients.ConfigureClientRequest
+	(*ConfigureClientResponse)(nil), // 15: woodhouse.api.v2.clients.ConfigureClientResponse
+	(*UninstallRequest)(nil),        // 16: woodhouse.api.v2.clients.UninstallRequest
+	(*UninstallResponse)(nil),       // 17: woodhouse.api.v2.clients.UninstallResponse
+	(*StartClientRequest)(nil),      // 18: woodhouse.api.v2.clients.StartClientRequest
+	(*StartClientResponse)(nil),     // 19: woodhouse.api.v2.clients.StartClientResponse
+	(*StopClientRequest)(nil),       // 20: woodhouse.api.v2.clients.StopClientRequest
+	(*StopClientResponse)(nil),      // 21: woodhouse.api.v2.clients.StopClientResponse
+	(*RestartClientRequest)(nil),    // 22: woodhouse.api.v2.clients.RestartClientRequest
+	(*RestartClientResponse)(nil),   // 23: woodhouse.api.v2.clients.RestartClientResponse
+	(*ListInstalledRequest)(nil),    // 24: woodhouse.api.v2.clients.ListInstalledRequest
+	(*ListInstalledResponse)(nil),   // 25: woodhouse.api.v2.clients.ListInstalledResponse
+	(*InstalledClient)(nil),         // 26: woodhouse.api.v2.clients.InstalledClient
+	(*ContainerState)(nil),          // 27: woodhouse.api.v2.clients.ContainerState
+	(*PullProgress)(nil),            // 28: woodhouse.api.v2.clients.PullProgress
+	(*StreamLogsRequest)(nil),       // 29: woodhouse.api.v2.clients.StreamLogsRequest
+	(*LogLine)(nil),                 // 30: woodhouse.api.v2.clients.LogLine
 }
 var file_clients_install_service_proto_depIdxs = []int32{
 	0,  // 0: woodhouse.api.v2.clients.GetEngineStatusResponse.kind:type_name -> woodhouse.api.v2.clients.EngineKind
-	7,  // 1: woodhouse.api.v2.clients.GetCatalogueResponse.clients:type_name -> woodhouse.api.v2.clients.CatalogueClient
-	8,  // 2: woodhouse.api.v2.clients.CatalogueClient.versions:type_name -> woodhouse.api.v2.clients.CatalogueVersion
-	9,  // 3: woodhouse.api.v2.clients.CatalogueVersion.permissions:type_name -> woodhouse.api.v2.clients.ClientPermissions
-	10, // 4: woodhouse.api.v2.clients.ClientPermissions.devices:type_name -> woodhouse.api.v2.clients.DevicePermission
-	25, // 5: woodhouse.api.v2.clients.InstallResponse.client:type_name -> woodhouse.api.v2.clients.InstalledClient
-	25, // 6: woodhouse.api.v2.clients.ConfigureClientResponse.client:type_name -> woodhouse.api.v2.clients.InstalledClient
-	25, // 7: woodhouse.api.v2.clients.StartClientResponse.client:type_name -> woodhouse.api.v2.clients.InstalledClient
-	25, // 8: woodhouse.api.v2.clients.StopClientResponse.client:type_name -> woodhouse.api.v2.clients.InstalledClient
-	25, // 9: woodhouse.api.v2.clients.RestartClientResponse.client:type_name -> woodhouse.api.v2.clients.InstalledClient
-	25, // 10: woodhouse.api.v2.clients.ListInstalledResponse.clients:type_name -> woodhouse.api.v2.clients.InstalledClient
-	9,  // 11: woodhouse.api.v2.clients.InstalledClient.permissions:type_name -> woodhouse.api.v2.clients.ClientPermissions
-	26, // 12: woodhouse.api.v2.clients.InstalledClient.state:type_name -> woodhouse.api.v2.clients.ContainerState
-	1,  // 13: woodhouse.api.v2.clients.ContainerState.status:type_name -> woodhouse.api.v2.clients.ContainerStatus
-	27, // 14: woodhouse.api.v2.clients.ContainerState.pull:type_name -> woodhouse.api.v2.clients.PullProgress
-	2,  // 15: woodhouse.api.v2.clients.LogLine.stream:type_name -> woodhouse.api.v2.clients.LogStream
-	3,  // 16: woodhouse.api.v2.clients.ClientInstallService.GetEngineStatus:input_type -> woodhouse.api.v2.clients.GetEngineStatusRequest
-	5,  // 17: woodhouse.api.v2.clients.ClientInstallService.GetCatalogue:input_type -> woodhouse.api.v2.clients.GetCatalogueRequest
-	11, // 18: woodhouse.api.v2.clients.ClientInstallService.Install:input_type -> woodhouse.api.v2.clients.InstallRequest
-	13, // 19: woodhouse.api.v2.clients.ClientInstallService.ConfigureClient:input_type -> woodhouse.api.v2.clients.ConfigureClientRequest
-	15, // 20: woodhouse.api.v2.clients.ClientInstallService.Uninstall:input_type -> woodhouse.api.v2.clients.UninstallRequest
-	17, // 21: woodhouse.api.v2.clients.ClientInstallService.StartClient:input_type -> woodhouse.api.v2.clients.StartClientRequest
-	19, // 22: woodhouse.api.v2.clients.ClientInstallService.StopClient:input_type -> woodhouse.api.v2.clients.StopClientRequest
-	21, // 23: woodhouse.api.v2.clients.ClientInstallService.RestartClient:input_type -> woodhouse.api.v2.clients.RestartClientRequest
-	23, // 24: woodhouse.api.v2.clients.ClientInstallService.ListInstalled:input_type -> woodhouse.api.v2.clients.ListInstalledRequest
-	28, // 25: woodhouse.api.v2.clients.ClientInstallService.StreamLogs:input_type -> woodhouse.api.v2.clients.StreamLogsRequest
-	4,  // 26: woodhouse.api.v2.clients.ClientInstallService.GetEngineStatus:output_type -> woodhouse.api.v2.clients.GetEngineStatusResponse
-	6,  // 27: woodhouse.api.v2.clients.ClientInstallService.GetCatalogue:output_type -> woodhouse.api.v2.clients.GetCatalogueResponse
-	12, // 28: woodhouse.api.v2.clients.ClientInstallService.Install:output_type -> woodhouse.api.v2.clients.InstallResponse
-	14, // 29: woodhouse.api.v2.clients.ClientInstallService.ConfigureClient:output_type -> woodhouse.api.v2.clients.ConfigureClientResponse
-	16, // 30: woodhouse.api.v2.clients.ClientInstallService.Uninstall:output_type -> woodhouse.api.v2.clients.UninstallResponse
-	18, // 31: woodhouse.api.v2.clients.ClientInstallService.StartClient:output_type -> woodhouse.api.v2.clients.StartClientResponse
-	20, // 32: woodhouse.api.v2.clients.ClientInstallService.StopClient:output_type -> woodhouse.api.v2.clients.StopClientResponse
-	22, // 33: woodhouse.api.v2.clients.ClientInstallService.RestartClient:output_type -> woodhouse.api.v2.clients.RestartClientResponse
-	24, // 34: woodhouse.api.v2.clients.ClientInstallService.ListInstalled:output_type -> woodhouse.api.v2.clients.ListInstalledResponse
-	29, // 35: woodhouse.api.v2.clients.ClientInstallService.StreamLogs:output_type -> woodhouse.api.v2.clients.LogLine
-	26, // [26:36] is the sub-list for method output_type
-	16, // [16:26] is the sub-list for method input_type
-	16, // [16:16] is the sub-list for extension type_name
-	16, // [16:16] is the sub-list for extension extendee
-	0,  // [0:16] is the sub-list for field type_name
+	8,  // 1: woodhouse.api.v2.clients.GetCatalogueResponse.clients:type_name -> woodhouse.api.v2.clients.CatalogueClient
+	9,  // 2: woodhouse.api.v2.clients.CatalogueClient.versions:type_name -> woodhouse.api.v2.clients.CatalogueVersion
+	10, // 3: woodhouse.api.v2.clients.CatalogueVersion.permissions:type_name -> woodhouse.api.v2.clients.ClientPermissions
+	11, // 4: woodhouse.api.v2.clients.ClientPermissions.devices:type_name -> woodhouse.api.v2.clients.DevicePermission
+	26, // 5: woodhouse.api.v2.clients.InstallResponse.client:type_name -> woodhouse.api.v2.clients.InstalledClient
+	26, // 6: woodhouse.api.v2.clients.ConfigureClientResponse.client:type_name -> woodhouse.api.v2.clients.InstalledClient
+	1,  // 7: woodhouse.api.v2.clients.UninstallRequest.data:type_name -> woodhouse.api.v2.clients.DataOnUninstall
+	26, // 8: woodhouse.api.v2.clients.StartClientResponse.client:type_name -> woodhouse.api.v2.clients.InstalledClient
+	26, // 9: woodhouse.api.v2.clients.StopClientResponse.client:type_name -> woodhouse.api.v2.clients.InstalledClient
+	26, // 10: woodhouse.api.v2.clients.RestartClientResponse.client:type_name -> woodhouse.api.v2.clients.InstalledClient
+	26, // 11: woodhouse.api.v2.clients.ListInstalledResponse.clients:type_name -> woodhouse.api.v2.clients.InstalledClient
+	10, // 12: woodhouse.api.v2.clients.InstalledClient.permissions:type_name -> woodhouse.api.v2.clients.ClientPermissions
+	27, // 13: woodhouse.api.v2.clients.InstalledClient.state:type_name -> woodhouse.api.v2.clients.ContainerState
+	2,  // 14: woodhouse.api.v2.clients.ContainerState.status:type_name -> woodhouse.api.v2.clients.ContainerStatus
+	28, // 15: woodhouse.api.v2.clients.ContainerState.pull:type_name -> woodhouse.api.v2.clients.PullProgress
+	3,  // 16: woodhouse.api.v2.clients.LogLine.stream:type_name -> woodhouse.api.v2.clients.LogStream
+	4,  // 17: woodhouse.api.v2.clients.ClientInstallService.GetEngineStatus:input_type -> woodhouse.api.v2.clients.GetEngineStatusRequest
+	6,  // 18: woodhouse.api.v2.clients.ClientInstallService.GetCatalogue:input_type -> woodhouse.api.v2.clients.GetCatalogueRequest
+	12, // 19: woodhouse.api.v2.clients.ClientInstallService.Install:input_type -> woodhouse.api.v2.clients.InstallRequest
+	14, // 20: woodhouse.api.v2.clients.ClientInstallService.ConfigureClient:input_type -> woodhouse.api.v2.clients.ConfigureClientRequest
+	16, // 21: woodhouse.api.v2.clients.ClientInstallService.Uninstall:input_type -> woodhouse.api.v2.clients.UninstallRequest
+	18, // 22: woodhouse.api.v2.clients.ClientInstallService.StartClient:input_type -> woodhouse.api.v2.clients.StartClientRequest
+	20, // 23: woodhouse.api.v2.clients.ClientInstallService.StopClient:input_type -> woodhouse.api.v2.clients.StopClientRequest
+	22, // 24: woodhouse.api.v2.clients.ClientInstallService.RestartClient:input_type -> woodhouse.api.v2.clients.RestartClientRequest
+	24, // 25: woodhouse.api.v2.clients.ClientInstallService.ListInstalled:input_type -> woodhouse.api.v2.clients.ListInstalledRequest
+	29, // 26: woodhouse.api.v2.clients.ClientInstallService.StreamLogs:input_type -> woodhouse.api.v2.clients.StreamLogsRequest
+	5,  // 27: woodhouse.api.v2.clients.ClientInstallService.GetEngineStatus:output_type -> woodhouse.api.v2.clients.GetEngineStatusResponse
+	7,  // 28: woodhouse.api.v2.clients.ClientInstallService.GetCatalogue:output_type -> woodhouse.api.v2.clients.GetCatalogueResponse
+	13, // 29: woodhouse.api.v2.clients.ClientInstallService.Install:output_type -> woodhouse.api.v2.clients.InstallResponse
+	15, // 30: woodhouse.api.v2.clients.ClientInstallService.ConfigureClient:output_type -> woodhouse.api.v2.clients.ConfigureClientResponse
+	17, // 31: woodhouse.api.v2.clients.ClientInstallService.Uninstall:output_type -> woodhouse.api.v2.clients.UninstallResponse
+	19, // 32: woodhouse.api.v2.clients.ClientInstallService.StartClient:output_type -> woodhouse.api.v2.clients.StartClientResponse
+	21, // 33: woodhouse.api.v2.clients.ClientInstallService.StopClient:output_type -> woodhouse.api.v2.clients.StopClientResponse
+	23, // 34: woodhouse.api.v2.clients.ClientInstallService.RestartClient:output_type -> woodhouse.api.v2.clients.RestartClientResponse
+	25, // 35: woodhouse.api.v2.clients.ClientInstallService.ListInstalled:output_type -> woodhouse.api.v2.clients.ListInstalledResponse
+	30, // 36: woodhouse.api.v2.clients.ClientInstallService.StreamLogs:output_type -> woodhouse.api.v2.clients.LogLine
+	27, // [27:37] is the sub-list for method output_type
+	17, // [17:27] is the sub-list for method input_type
+	17, // [17:17] is the sub-list for extension type_name
+	17, // [17:17] is the sub-list for extension extendee
+	0,  // [0:17] is the sub-list for field type_name
 }
 
 func init() { file_clients_install_service_proto_init() }
@@ -2118,7 +2203,7 @@ func file_clients_install_service_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_clients_install_service_proto_rawDesc), len(file_clients_install_service_proto_rawDesc)),
-			NumEnums:      3,
+			NumEnums:      4,
 			NumMessages:   27,
 			NumExtensions: 0,
 			NumServices:   1,

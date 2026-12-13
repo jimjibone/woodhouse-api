@@ -140,6 +140,13 @@ message InstallRequest {
 
     // Must be true; the caller confirms it showed the permissions.
     bool accept_permissions = 5;
+
+    // The woodhouse client id to run as. Empty means client_id. Setting it
+    // explicitly to the id of an existing paired client takes that client
+    // over: token pairing replaces its credentials, its devices stay, and
+    // the old process loses access. Left empty, an existing paired client
+    // with the same id makes the install fail with ALREADY_EXISTS.
+    string woodhouse_client_id = 6;
 }
 
 message InstallResponse {
@@ -164,7 +171,22 @@ message ConfigureClientResponse {
 
 message UninstallRequest {
     string client_id = 1;
-    bool   keep_data = 2;
+
+    reserved 2;
+    reserved "keep_data";
+
+    // Required: UNSPECIFIED is refused so no caller deletes by default.
+    DataOnUninstall data = 3;
+}
+
+enum DataOnUninstall {
+    DATA_ON_UNINSTALL_UNSPECIFIED = 0;
+    // Remove the containers only. The data volume, the client record and its
+    // credentials stay, and a reinstall reconnects as before.
+    DATA_ON_UNINSTALL_KEEP = 1;
+    // Also remove the data volume, revoke the client's credentials and
+    // delete its client record and devices.
+    DATA_ON_UNINSTALL_DELETE = 2;
 }
 
 message UninstallResponse {}
@@ -215,6 +237,10 @@ message InstalledClient {
     sint64 updated_at_ms   = 11;
 
     ContainerState state = 12;
+
+    // The woodhouse client id the client runs as; client_id unless the
+    // install set another.
+    string woodhouse_client_id = 13;
 }
 
 enum ContainerStatus {
