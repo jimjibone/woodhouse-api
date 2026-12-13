@@ -28,6 +28,7 @@ const (
 	ClientInstallService_StopClient_FullMethodName      = "/woodhouse.api.v2.clients.ClientInstallService/StopClient"
 	ClientInstallService_RestartClient_FullMethodName   = "/woodhouse.api.v2.clients.ClientInstallService/RestartClient"
 	ClientInstallService_ListInstalled_FullMethodName   = "/woodhouse.api.v2.clients.ClientInstallService/ListInstalled"
+	ClientInstallService_WatchInstalled_FullMethodName  = "/woodhouse.api.v2.clients.ClientInstallService/WatchInstalled"
 	ClientInstallService_StreamLogs_FullMethodName      = "/woodhouse.api.v2.clients.ClientInstallService/StreamLogs"
 )
 
@@ -61,6 +62,16 @@ type ClientInstallServiceClient interface {
 	RestartClient(ctx context.Context, in *RestartClientRequest, opts ...grpc.CallOption) (*RestartClientResponse, error)
 	// List the installed clients.
 	ListInstalled(ctx context.Context, in *ListInstalledRequest, opts ...grpc.CallOption) (*ListInstalledResponse, error)
+	// Stream the installed clients. The first message is the full list, sent
+	// on connect, and a full list follows every change, including container
+	// state that core finds when it reconciles (so a crash shows within the
+	// reconcile interval). While any client is pulling an image, progress
+	// updates are sent at most every 500 ms. When nothing has changed for 5
+	// seconds a heartbeat message (heartbeat true, no clients) is sent, which
+	// should be ignored but can be used to monitor the stream for
+	// disconnects. A slow reader is sent the latest list, not every
+	// intermediate one.
+	WatchInstalled(ctx context.Context, in *WatchInstalledRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[WatchInstalledResponse], error)
 	// Stream the log output of an installed client's container.
 	StreamLogs(ctx context.Context, in *StreamLogsRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[LogLine], error)
 }
@@ -163,9 +174,28 @@ func (c *clientInstallServiceClient) ListInstalled(ctx context.Context, in *List
 	return out, nil
 }
 
+func (c *clientInstallServiceClient) WatchInstalled(ctx context.Context, in *WatchInstalledRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[WatchInstalledResponse], error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	stream, err := c.cc.NewStream(ctx, &ClientInstallService_ServiceDesc.Streams[0], ClientInstallService_WatchInstalled_FullMethodName, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	x := &grpc.GenericClientStream[WatchInstalledRequest, WatchInstalledResponse]{ClientStream: stream}
+	if err := x.ClientStream.SendMsg(in); err != nil {
+		return nil, err
+	}
+	if err := x.ClientStream.CloseSend(); err != nil {
+		return nil, err
+	}
+	return x, nil
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type ClientInstallService_WatchInstalledClient = grpc.ServerStreamingClient[WatchInstalledResponse]
+
 func (c *clientInstallServiceClient) StreamLogs(ctx context.Context, in *StreamLogsRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[LogLine], error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	stream, err := c.cc.NewStream(ctx, &ClientInstallService_ServiceDesc.Streams[0], ClientInstallService_StreamLogs_FullMethodName, cOpts...)
+	stream, err := c.cc.NewStream(ctx, &ClientInstallService_ServiceDesc.Streams[1], ClientInstallService_StreamLogs_FullMethodName, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -212,6 +242,16 @@ type ClientInstallServiceServer interface {
 	RestartClient(context.Context, *RestartClientRequest) (*RestartClientResponse, error)
 	// List the installed clients.
 	ListInstalled(context.Context, *ListInstalledRequest) (*ListInstalledResponse, error)
+	// Stream the installed clients. The first message is the full list, sent
+	// on connect, and a full list follows every change, including container
+	// state that core finds when it reconciles (so a crash shows within the
+	// reconcile interval). While any client is pulling an image, progress
+	// updates are sent at most every 500 ms. When nothing has changed for 5
+	// seconds a heartbeat message (heartbeat true, no clients) is sent, which
+	// should be ignored but can be used to monitor the stream for
+	// disconnects. A slow reader is sent the latest list, not every
+	// intermediate one.
+	WatchInstalled(*WatchInstalledRequest, grpc.ServerStreamingServer[WatchInstalledResponse]) error
 	// Stream the log output of an installed client's container.
 	StreamLogs(*StreamLogsRequest, grpc.ServerStreamingServer[LogLine]) error
 	mustEmbedUnimplementedClientInstallServiceServer()
@@ -250,6 +290,9 @@ func (UnimplementedClientInstallServiceServer) RestartClient(context.Context, *R
 }
 func (UnimplementedClientInstallServiceServer) ListInstalled(context.Context, *ListInstalledRequest) (*ListInstalledResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListInstalled not implemented")
+}
+func (UnimplementedClientInstallServiceServer) WatchInstalled(*WatchInstalledRequest, grpc.ServerStreamingServer[WatchInstalledResponse]) error {
+	return status.Error(codes.Unimplemented, "method WatchInstalled not implemented")
 }
 func (UnimplementedClientInstallServiceServer) StreamLogs(*StreamLogsRequest, grpc.ServerStreamingServer[LogLine]) error {
 	return status.Error(codes.Unimplemented, "method StreamLogs not implemented")
@@ -437,6 +480,17 @@ func _ClientInstallService_ListInstalled_Handler(srv interface{}, ctx context.Co
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ClientInstallService_WatchInstalled_Handler(srv interface{}, stream grpc.ServerStream) error {
+	m := new(WatchInstalledRequest)
+	if err := stream.RecvMsg(m); err != nil {
+		return err
+	}
+	return srv.(ClientInstallServiceServer).WatchInstalled(m, &grpc.GenericServerStream[WatchInstalledRequest, WatchInstalledResponse]{ServerStream: stream})
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type ClientInstallService_WatchInstalledServer = grpc.ServerStreamingServer[WatchInstalledResponse]
+
 func _ClientInstallService_StreamLogs_Handler(srv interface{}, stream grpc.ServerStream) error {
 	m := new(StreamLogsRequest)
 	if err := stream.RecvMsg(m); err != nil {
@@ -493,6 +547,11 @@ var ClientInstallService_ServiceDesc = grpc.ServiceDesc{
 		},
 	},
 	Streams: []grpc.StreamDesc{
+		{
+			StreamName:    "WatchInstalled",
+			Handler:       _ClientInstallService_WatchInstalled_Handler,
+			ServerStreams: true,
+		},
 		{
 			StreamName:    "StreamLogs",
 			Handler:       _ClientInstallService_StreamLogs_Handler,

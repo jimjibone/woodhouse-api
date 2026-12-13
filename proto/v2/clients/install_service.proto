@@ -38,6 +38,17 @@ service ClientInstallService {
     // List the installed clients.
     rpc ListInstalled(ListInstalledRequest) returns (ListInstalledResponse);
 
+    // Stream the installed clients. The first message is the full list, sent
+    // on connect, and a full list follows every change, including container
+    // state that core finds when it reconciles (so a crash shows within the
+    // reconcile interval). While any client is pulling an image, progress
+    // updates are sent at most every 500 ms. When nothing has changed for 5
+    // seconds a heartbeat message (heartbeat true, no clients) is sent, which
+    // should be ignored but can be used to monitor the stream for
+    // disconnects. A slow reader is sent the latest list, not every
+    // intermediate one.
+    rpc WatchInstalled(WatchInstalledRequest) returns (stream WatchInstalledResponse);
+
     // Stream the log output of an installed client's container.
     rpc StreamLogs(StreamLogsRequest) returns (stream LogLine);
 }
@@ -219,6 +230,18 @@ message ListInstalledRequest {}
 
 message ListInstalledResponse {
     repeated InstalledClient clients = 1;
+}
+
+message WatchInstalledRequest {}
+
+message WatchInstalledResponse {
+    // The complete list of installed clients, as ListInstalled returns it.
+    // Empty in a heartbeat; an empty list in a non-heartbeat message means
+    // no clients are installed.
+    repeated InstalledClient clients = 1;
+
+    // True for a keepalive that carries no list.
+    bool heartbeat = 2;
 }
 
 message InstalledClient {
