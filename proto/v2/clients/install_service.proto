@@ -238,6 +238,18 @@ message ContainerState {
 
     // The last reconcile or engine error for this client.
     string error = 7;
+
+    // Set only while status is PULLING.
+    PullProgress pull = 8;
+}
+
+message PullProgress {
+    sint64 bytes_done  = 1;
+    sint64 bytes_total = 2;
+    // False while the total is still growing because the catalogue gave no layer sizes.
+    bool   total_known = 3;
+    // Zero when unknown.
+    sint64 eta_ms      = 4;
 }
 
 message StreamLogsRequest {
