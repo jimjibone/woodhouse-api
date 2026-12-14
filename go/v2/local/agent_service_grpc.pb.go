@@ -24,15 +24,16 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	AgentService_GetSystemInfo_FullMethodName    = "/woodhouse.api.v2.local.AgentService/GetSystemInfo"
-	AgentService_GetUpdateReports_FullMethodName = "/woodhouse.api.v2.local.AgentService/GetUpdateReports"
-	AgentService_GetWifiStatus_FullMethodName    = "/woodhouse.api.v2.local.AgentService/GetWifiStatus"
-	AgentService_ScanWifi_FullMethodName         = "/woodhouse.api.v2.local.AgentService/ScanWifi"
-	AgentService_JoinWifi_FullMethodName         = "/woodhouse.api.v2.local.AgentService/JoinWifi"
-	AgentService_SetSSH_FullMethodName           = "/woodhouse.api.v2.local.AgentService/SetSSH"
-	AgentService_Reboot_FullMethodName           = "/woodhouse.api.v2.local.AgentService/Reboot"
-	AgentService_FactoryReset_FullMethodName     = "/woodhouse.api.v2.local.AgentService/FactoryReset"
-	AgentService_SetRemoteSupport_FullMethodName = "/woodhouse.api.v2.local.AgentService/SetRemoteSupport"
+	AgentService_GetSystemInfo_FullMethodName          = "/woodhouse.api.v2.local.AgentService/GetSystemInfo"
+	AgentService_GetUpdateReports_FullMethodName       = "/woodhouse.api.v2.local.AgentService/GetUpdateReports"
+	AgentService_GetWifiStatus_FullMethodName          = "/woodhouse.api.v2.local.AgentService/GetWifiStatus"
+	AgentService_ScanWifi_FullMethodName               = "/woodhouse.api.v2.local.AgentService/ScanWifi"
+	AgentService_JoinWifi_FullMethodName               = "/woodhouse.api.v2.local.AgentService/JoinWifi"
+	AgentService_SetSSH_FullMethodName                 = "/woodhouse.api.v2.local.AgentService/SetSSH"
+	AgentService_Reboot_FullMethodName                 = "/woodhouse.api.v2.local.AgentService/Reboot"
+	AgentService_SetClientFirewallRules_FullMethodName = "/woodhouse.api.v2.local.AgentService/SetClientFirewallRules"
+	AgentService_FactoryReset_FullMethodName           = "/woodhouse.api.v2.local.AgentService/FactoryReset"
+	AgentService_SetRemoteSupport_FullMethodName       = "/woodhouse.api.v2.local.AgentService/SetRemoteSupport"
 )
 
 // AgentServiceClient is the client API for AgentService service.
@@ -46,6 +47,10 @@ type AgentServiceClient interface {
 	JoinWifi(ctx context.Context, in *clients.SystemJoinWifiRequest, opts ...grpc.CallOption) (*clients.SystemJoinWifiResponse, error)
 	SetSSH(ctx context.Context, in *clients.SetSSHRequest, opts ...grpc.CallOption) (*clients.SetSSHResponse, error)
 	Reboot(ctx context.Context, in *clients.RebootRequest, opts ...grpc.CallOption) (*clients.RebootResponse, error)
+	// Core's complete desired set of client firewall rules. Called by core
+	// only (not forwarded from the admin SystemService): the agent applies
+	// the rules to its own chain and refuses ports the OS itself uses.
+	SetClientFirewallRules(ctx context.Context, in *clients.SetClientFirewallRulesRequest, opts ...grpc.CallOption) (*clients.SetClientFirewallRulesResponse, error)
 	FactoryReset(ctx context.Context, in *clients.FactoryResetRequest, opts ...grpc.CallOption) (*clients.FactoryResetResponse, error)
 	SetRemoteSupport(ctx context.Context, in *clients.SetRemoteSupportRequest, opts ...grpc.CallOption) (*clients.SetRemoteSupportResponse, error)
 }
@@ -128,6 +133,16 @@ func (c *agentServiceClient) Reboot(ctx context.Context, in *clients.RebootReque
 	return out, nil
 }
 
+func (c *agentServiceClient) SetClientFirewallRules(ctx context.Context, in *clients.SetClientFirewallRulesRequest, opts ...grpc.CallOption) (*clients.SetClientFirewallRulesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(clients.SetClientFirewallRulesResponse)
+	err := c.cc.Invoke(ctx, AgentService_SetClientFirewallRules_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *agentServiceClient) FactoryReset(ctx context.Context, in *clients.FactoryResetRequest, opts ...grpc.CallOption) (*clients.FactoryResetResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(clients.FactoryResetResponse)
@@ -159,6 +174,10 @@ type AgentServiceServer interface {
 	JoinWifi(context.Context, *clients.SystemJoinWifiRequest) (*clients.SystemJoinWifiResponse, error)
 	SetSSH(context.Context, *clients.SetSSHRequest) (*clients.SetSSHResponse, error)
 	Reboot(context.Context, *clients.RebootRequest) (*clients.RebootResponse, error)
+	// Core's complete desired set of client firewall rules. Called by core
+	// only (not forwarded from the admin SystemService): the agent applies
+	// the rules to its own chain and refuses ports the OS itself uses.
+	SetClientFirewallRules(context.Context, *clients.SetClientFirewallRulesRequest) (*clients.SetClientFirewallRulesResponse, error)
 	FactoryReset(context.Context, *clients.FactoryResetRequest) (*clients.FactoryResetResponse, error)
 	SetRemoteSupport(context.Context, *clients.SetRemoteSupportRequest) (*clients.SetRemoteSupportResponse, error)
 	mustEmbedUnimplementedAgentServiceServer()
@@ -191,6 +210,9 @@ func (UnimplementedAgentServiceServer) SetSSH(context.Context, *clients.SetSSHRe
 }
 func (UnimplementedAgentServiceServer) Reboot(context.Context, *clients.RebootRequest) (*clients.RebootResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method Reboot not implemented")
+}
+func (UnimplementedAgentServiceServer) SetClientFirewallRules(context.Context, *clients.SetClientFirewallRulesRequest) (*clients.SetClientFirewallRulesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SetClientFirewallRules not implemented")
 }
 func (UnimplementedAgentServiceServer) FactoryReset(context.Context, *clients.FactoryResetRequest) (*clients.FactoryResetResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method FactoryReset not implemented")
@@ -345,6 +367,24 @@ func _AgentService_Reboot_Handler(srv interface{}, ctx context.Context, dec func
 	return interceptor(ctx, in, info, handler)
 }
 
+func _AgentService_SetClientFirewallRules_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(clients.SetClientFirewallRulesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AgentServiceServer).SetClientFirewallRules(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AgentService_SetClientFirewallRules_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AgentServiceServer).SetClientFirewallRules(ctx, req.(*clients.SetClientFirewallRulesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _AgentService_FactoryReset_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(clients.FactoryResetRequest)
 	if err := dec(in); err != nil {
@@ -415,6 +455,10 @@ var AgentService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Reboot",
 			Handler:    _AgentService_Reboot_Handler,
+		},
+		{
+			MethodName: "SetClientFirewallRules",
+			Handler:    _AgentService_SetClientFirewallRules_Handler,
 		},
 		{
 			MethodName: "FactoryReset",

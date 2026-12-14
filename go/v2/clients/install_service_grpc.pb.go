@@ -30,6 +30,7 @@ const (
 	ClientInstallService_ListInstalled_FullMethodName   = "/woodhouse.api.v2.clients.ClientInstallService/ListInstalled"
 	ClientInstallService_WatchInstalled_FullMethodName  = "/woodhouse.api.v2.clients.ClientInstallService/WatchInstalled"
 	ClientInstallService_StreamLogs_FullMethodName      = "/woodhouse.api.v2.clients.ClientInstallService/StreamLogs"
+	ClientInstallService_GetFirewall_FullMethodName     = "/woodhouse.api.v2.clients.ClientInstallService/GetFirewall"
 )
 
 // ClientInstallServiceClient is the client API for ClientInstallService service.
@@ -74,6 +75,9 @@ type ClientInstallServiceClient interface {
 	WatchInstalled(ctx context.Context, in *WatchInstalledRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[WatchInstalledResponse], error)
 	// Stream the log output of an installed client's container.
 	StreamLogs(ctx context.Context, in *StreamLogsRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[LogLine], error)
+	// Get the firewall rules the installed clients need and who applies
+	// them: the woodhouse-os agent, or the user by hand.
+	GetFirewall(ctx context.Context, in *GetFirewallRequest, opts ...grpc.CallOption) (*GetFirewallResponse, error)
 }
 
 type clientInstallServiceClient struct {
@@ -212,6 +216,16 @@ func (c *clientInstallServiceClient) StreamLogs(ctx context.Context, in *StreamL
 // This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
 type ClientInstallService_StreamLogsClient = grpc.ServerStreamingClient[LogLine]
 
+func (c *clientInstallServiceClient) GetFirewall(ctx context.Context, in *GetFirewallRequest, opts ...grpc.CallOption) (*GetFirewallResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetFirewallResponse)
+	err := c.cc.Invoke(ctx, ClientInstallService_GetFirewall_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // ClientInstallServiceServer is the server API for ClientInstallService service.
 // All implementations must embed UnimplementedClientInstallServiceServer
 // for forward compatibility.
@@ -254,6 +268,9 @@ type ClientInstallServiceServer interface {
 	WatchInstalled(*WatchInstalledRequest, grpc.ServerStreamingServer[WatchInstalledResponse]) error
 	// Stream the log output of an installed client's container.
 	StreamLogs(*StreamLogsRequest, grpc.ServerStreamingServer[LogLine]) error
+	// Get the firewall rules the installed clients need and who applies
+	// them: the woodhouse-os agent, or the user by hand.
+	GetFirewall(context.Context, *GetFirewallRequest) (*GetFirewallResponse, error)
 	mustEmbedUnimplementedClientInstallServiceServer()
 }
 
@@ -296,6 +313,9 @@ func (UnimplementedClientInstallServiceServer) WatchInstalled(*WatchInstalledReq
 }
 func (UnimplementedClientInstallServiceServer) StreamLogs(*StreamLogsRequest, grpc.ServerStreamingServer[LogLine]) error {
 	return status.Error(codes.Unimplemented, "method StreamLogs not implemented")
+}
+func (UnimplementedClientInstallServiceServer) GetFirewall(context.Context, *GetFirewallRequest) (*GetFirewallResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetFirewall not implemented")
 }
 func (UnimplementedClientInstallServiceServer) mustEmbedUnimplementedClientInstallServiceServer() {}
 func (UnimplementedClientInstallServiceServer) testEmbeddedByValue()                              {}
@@ -502,6 +522,24 @@ func _ClientInstallService_StreamLogs_Handler(srv interface{}, stream grpc.Serve
 // This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
 type ClientInstallService_StreamLogsServer = grpc.ServerStreamingServer[LogLine]
 
+func _ClientInstallService_GetFirewall_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetFirewallRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ClientInstallServiceServer).GetFirewall(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ClientInstallService_GetFirewall_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ClientInstallServiceServer).GetFirewall(ctx, req.(*GetFirewallRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // ClientInstallService_ServiceDesc is the grpc.ServiceDesc for ClientInstallService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -544,6 +582,10 @@ var ClientInstallService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ListInstalled",
 			Handler:    _ClientInstallService_ListInstalled_Handler,
+		},
+		{
+			MethodName: "GetFirewall",
+			Handler:    _ClientInstallService_GetFirewall_Handler,
 		},
 	},
 	Streams: []grpc.StreamDesc{

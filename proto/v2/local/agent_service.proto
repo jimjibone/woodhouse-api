@@ -16,6 +16,10 @@ service AgentService {
     rpc JoinWifi(woodhouse.api.v2.clients.SystemJoinWifiRequest) returns (woodhouse.api.v2.clients.SystemJoinWifiResponse) {};
     rpc SetSSH(woodhouse.api.v2.clients.SetSSHRequest) returns (woodhouse.api.v2.clients.SetSSHResponse) {};
     rpc Reboot(woodhouse.api.v2.clients.RebootRequest) returns (woodhouse.api.v2.clients.RebootResponse) {};
+    // Core's complete desired set of client firewall rules. Called by core
+    // only (not forwarded from the admin SystemService): the agent applies
+    // the rules to its own chain and refuses ports the OS itself uses.
+    rpc SetClientFirewallRules(woodhouse.api.v2.clients.SetClientFirewallRulesRequest) returns (woodhouse.api.v2.clients.SetClientFirewallRulesResponse) {};
     rpc FactoryReset(woodhouse.api.v2.clients.FactoryResetRequest) returns (woodhouse.api.v2.clients.FactoryResetResponse) {};
     rpc SetRemoteSupport(woodhouse.api.v2.clients.SetRemoteSupportRequest) returns (woodhouse.api.v2.clients.SetRemoteSupportResponse) {};
 }

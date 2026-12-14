@@ -138,6 +138,22 @@ message RebootRequest {}
 
 message RebootResponse {}
 
+// A port a client needs open to the local network.
+message ClientFirewallRule {
+    string client_id   = 1; // The catalogue client id that declared it.
+    string protocol    = 2; // "udp" or "tcp".
+    uint32 port        = 3; // 1-65535.
+    string description = 4;
+}
+
+message SetClientFirewallRulesRequest {
+    // The complete desired set. It replaces whatever the agent had; an empty
+    // list removes every client rule. Idempotent.
+    repeated ClientFirewallRule rules = 1;
+}
+
+message SetClientFirewallRulesResponse {}
+
 message FactoryResetRequest {
     // Must be true; guards against accidental calls.
     bool confirm = 1;

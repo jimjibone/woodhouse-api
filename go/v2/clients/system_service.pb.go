@@ -1071,6 +1071,157 @@ func (*RebootResponse) Descriptor() ([]byte, []int) {
 	return file_clients_system_service_proto_rawDescGZIP(), []int{18}
 }
 
+// A port a client needs open to the local network.
+type ClientFirewallRule struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ClientId      string                 `protobuf:"bytes,1,opt,name=client_id,json=clientId,proto3" json:"client_id,omitempty"` // The catalogue client id that declared it.
+	Protocol      string                 `protobuf:"bytes,2,opt,name=protocol,proto3" json:"protocol,omitempty"`                 // "udp" or "tcp".
+	Port          uint32                 `protobuf:"varint,3,opt,name=port,proto3" json:"port,omitempty"`                        // 1-65535.
+	Description   string                 `protobuf:"bytes,4,opt,name=description,proto3" json:"description,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ClientFirewallRule) Reset() {
+	*x = ClientFirewallRule{}
+	mi := &file_clients_system_service_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ClientFirewallRule) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ClientFirewallRule) ProtoMessage() {}
+
+func (x *ClientFirewallRule) ProtoReflect() protoreflect.Message {
+	mi := &file_clients_system_service_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ClientFirewallRule.ProtoReflect.Descriptor instead.
+func (*ClientFirewallRule) Descriptor() ([]byte, []int) {
+	return file_clients_system_service_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *ClientFirewallRule) GetClientId() string {
+	if x != nil {
+		return x.ClientId
+	}
+	return ""
+}
+
+func (x *ClientFirewallRule) GetProtocol() string {
+	if x != nil {
+		return x.Protocol
+	}
+	return ""
+}
+
+func (x *ClientFirewallRule) GetPort() uint32 {
+	if x != nil {
+		return x.Port
+	}
+	return 0
+}
+
+func (x *ClientFirewallRule) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+type SetClientFirewallRulesRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The complete desired set. It replaces whatever the agent had; an empty
+	// list removes every client rule. Idempotent.
+	Rules         []*ClientFirewallRule `protobuf:"bytes,1,rep,name=rules,proto3" json:"rules,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetClientFirewallRulesRequest) Reset() {
+	*x = SetClientFirewallRulesRequest{}
+	mi := &file_clients_system_service_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetClientFirewallRulesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetClientFirewallRulesRequest) ProtoMessage() {}
+
+func (x *SetClientFirewallRulesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_clients_system_service_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetClientFirewallRulesRequest.ProtoReflect.Descriptor instead.
+func (*SetClientFirewallRulesRequest) Descriptor() ([]byte, []int) {
+	return file_clients_system_service_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *SetClientFirewallRulesRequest) GetRules() []*ClientFirewallRule {
+	if x != nil {
+		return x.Rules
+	}
+	return nil
+}
+
+type SetClientFirewallRulesResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetClientFirewallRulesResponse) Reset() {
+	*x = SetClientFirewallRulesResponse{}
+	mi := &file_clients_system_service_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetClientFirewallRulesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetClientFirewallRulesResponse) ProtoMessage() {}
+
+func (x *SetClientFirewallRulesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_clients_system_service_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetClientFirewallRulesResponse.ProtoReflect.Descriptor instead.
+func (*SetClientFirewallRulesResponse) Descriptor() ([]byte, []int) {
+	return file_clients_system_service_proto_rawDescGZIP(), []int{21}
+}
+
 type FactoryResetRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Must be true; guards against accidental calls.
@@ -1081,7 +1232,7 @@ type FactoryResetRequest struct {
 
 func (x *FactoryResetRequest) Reset() {
 	*x = FactoryResetRequest{}
-	mi := &file_clients_system_service_proto_msgTypes[19]
+	mi := &file_clients_system_service_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1093,7 +1244,7 @@ func (x *FactoryResetRequest) String() string {
 func (*FactoryResetRequest) ProtoMessage() {}
 
 func (x *FactoryResetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_clients_system_service_proto_msgTypes[19]
+	mi := &file_clients_system_service_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1106,7 +1257,7 @@ func (x *FactoryResetRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FactoryResetRequest.ProtoReflect.Descriptor instead.
 func (*FactoryResetRequest) Descriptor() ([]byte, []int) {
-	return file_clients_system_service_proto_rawDescGZIP(), []int{19}
+	return file_clients_system_service_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *FactoryResetRequest) GetConfirm() bool {
@@ -1124,7 +1275,7 @@ type FactoryResetResponse struct {
 
 func (x *FactoryResetResponse) Reset() {
 	*x = FactoryResetResponse{}
-	mi := &file_clients_system_service_proto_msgTypes[20]
+	mi := &file_clients_system_service_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1136,7 +1287,7 @@ func (x *FactoryResetResponse) String() string {
 func (*FactoryResetResponse) ProtoMessage() {}
 
 func (x *FactoryResetResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_clients_system_service_proto_msgTypes[20]
+	mi := &file_clients_system_service_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1149,7 +1300,7 @@ func (x *FactoryResetResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FactoryResetResponse.ProtoReflect.Descriptor instead.
 func (*FactoryResetResponse) Descriptor() ([]byte, []int) {
-	return file_clients_system_service_proto_rawDescGZIP(), []int{20}
+	return file_clients_system_service_proto_rawDescGZIP(), []int{23}
 }
 
 type SetRemoteSupportRequest struct {
@@ -1164,7 +1315,7 @@ type SetRemoteSupportRequest struct {
 
 func (x *SetRemoteSupportRequest) Reset() {
 	*x = SetRemoteSupportRequest{}
-	mi := &file_clients_system_service_proto_msgTypes[21]
+	mi := &file_clients_system_service_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1176,7 +1327,7 @@ func (x *SetRemoteSupportRequest) String() string {
 func (*SetRemoteSupportRequest) ProtoMessage() {}
 
 func (x *SetRemoteSupportRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_clients_system_service_proto_msgTypes[21]
+	mi := &file_clients_system_service_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1189,7 +1340,7 @@ func (x *SetRemoteSupportRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetRemoteSupportRequest.ProtoReflect.Descriptor instead.
 func (*SetRemoteSupportRequest) Descriptor() ([]byte, []int) {
-	return file_clients_system_service_proto_rawDescGZIP(), []int{21}
+	return file_clients_system_service_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *SetRemoteSupportRequest) GetEnabled() bool {
@@ -1214,7 +1365,7 @@ type SetRemoteSupportResponse struct {
 
 func (x *SetRemoteSupportResponse) Reset() {
 	*x = SetRemoteSupportResponse{}
-	mi := &file_clients_system_service_proto_msgTypes[22]
+	mi := &file_clients_system_service_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1226,7 +1377,7 @@ func (x *SetRemoteSupportResponse) String() string {
 func (*SetRemoteSupportResponse) ProtoMessage() {}
 
 func (x *SetRemoteSupportResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_clients_system_service_proto_msgTypes[22]
+	mi := &file_clients_system_service_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1239,7 +1390,7 @@ func (x *SetRemoteSupportResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetRemoteSupportResponse.ProtoReflect.Descriptor instead.
 func (*SetRemoteSupportResponse) Descriptor() ([]byte, []int) {
-	return file_clients_system_service_proto_rawDescGZIP(), []int{22}
+	return file_clients_system_service_proto_rawDescGZIP(), []int{25}
 }
 
 var File_clients_system_service_proto protoreflect.FileDescriptor
@@ -1311,7 +1462,15 @@ const file_clients_system_service_proto_rawDesc = "" +
 	"\x0fauthorized_keys\x18\x02 \x03(\tR\x0eauthorizedKeys\"\x10\n" +
 	"\x0eSetSSHResponse\"\x0f\n" +
 	"\rRebootRequest\"\x10\n" +
-	"\x0eRebootResponse\"/\n" +
+	"\x0eRebootResponse\"\x83\x01\n" +
+	"\x12ClientFirewallRule\x12\x1b\n" +
+	"\tclient_id\x18\x01 \x01(\tR\bclientId\x12\x1a\n" +
+	"\bprotocol\x18\x02 \x01(\tR\bprotocol\x12\x12\n" +
+	"\x04port\x18\x03 \x01(\rR\x04port\x12 \n" +
+	"\vdescription\x18\x04 \x01(\tR\vdescription\"c\n" +
+	"\x1dSetClientFirewallRulesRequest\x12B\n" +
+	"\x05rules\x18\x01 \x03(\v2,.woodhouse.api.v2.clients.ClientFirewallRuleR\x05rules\" \n" +
+	"\x1eSetClientFirewallRulesResponse\"/\n" +
 	"\x13FactoryResetRequest\x12\x18\n" +
 	"\aconfirm\x18\x01 \x01(\bR\aconfirm\"\x16\n" +
 	"\x14FactoryResetResponse\"N\n" +
@@ -1342,31 +1501,34 @@ func file_clients_system_service_proto_rawDescGZIP() []byte {
 	return file_clients_system_service_proto_rawDescData
 }
 
-var file_clients_system_service_proto_msgTypes = make([]protoimpl.MessageInfo, 23)
+var file_clients_system_service_proto_msgTypes = make([]protoimpl.MessageInfo, 26)
 var file_clients_system_service_proto_goTypes = []any{
-	(*GetSystemInfoRequest)(nil),     // 0: woodhouse.api.v2.clients.GetSystemInfoRequest
-	(*GetSystemInfoResponse)(nil),    // 1: woodhouse.api.v2.clients.GetSystemInfoResponse
-	(*RemoteSupport)(nil),            // 2: woodhouse.api.v2.clients.RemoteSupport
-	(*SystemSlot)(nil),               // 3: woodhouse.api.v2.clients.SystemSlot
-	(*GetUpdateReportsRequest)(nil),  // 4: woodhouse.api.v2.clients.GetUpdateReportsRequest
-	(*GetUpdateReportsResponse)(nil), // 5: woodhouse.api.v2.clients.GetUpdateReportsResponse
-	(*UpdateReport)(nil),             // 6: woodhouse.api.v2.clients.UpdateReport
-	(*GetWifiStatusRequest)(nil),     // 7: woodhouse.api.v2.clients.GetWifiStatusRequest
-	(*GetWifiStatusResponse)(nil),    // 8: woodhouse.api.v2.clients.GetWifiStatusResponse
-	(*SystemJoinResult)(nil),         // 9: woodhouse.api.v2.clients.SystemJoinResult
-	(*SystemScanWifiRequest)(nil),    // 10: woodhouse.api.v2.clients.SystemScanWifiRequest
-	(*SystemScanWifiResponse)(nil),   // 11: woodhouse.api.v2.clients.SystemScanWifiResponse
-	(*SystemWifiNetwork)(nil),        // 12: woodhouse.api.v2.clients.SystemWifiNetwork
-	(*SystemJoinWifiRequest)(nil),    // 13: woodhouse.api.v2.clients.SystemJoinWifiRequest
-	(*SystemJoinWifiResponse)(nil),   // 14: woodhouse.api.v2.clients.SystemJoinWifiResponse
-	(*SetSSHRequest)(nil),            // 15: woodhouse.api.v2.clients.SetSSHRequest
-	(*SetSSHResponse)(nil),           // 16: woodhouse.api.v2.clients.SetSSHResponse
-	(*RebootRequest)(nil),            // 17: woodhouse.api.v2.clients.RebootRequest
-	(*RebootResponse)(nil),           // 18: woodhouse.api.v2.clients.RebootResponse
-	(*FactoryResetRequest)(nil),      // 19: woodhouse.api.v2.clients.FactoryResetRequest
-	(*FactoryResetResponse)(nil),     // 20: woodhouse.api.v2.clients.FactoryResetResponse
-	(*SetRemoteSupportRequest)(nil),  // 21: woodhouse.api.v2.clients.SetRemoteSupportRequest
-	(*SetRemoteSupportResponse)(nil), // 22: woodhouse.api.v2.clients.SetRemoteSupportResponse
+	(*GetSystemInfoRequest)(nil),           // 0: woodhouse.api.v2.clients.GetSystemInfoRequest
+	(*GetSystemInfoResponse)(nil),          // 1: woodhouse.api.v2.clients.GetSystemInfoResponse
+	(*RemoteSupport)(nil),                  // 2: woodhouse.api.v2.clients.RemoteSupport
+	(*SystemSlot)(nil),                     // 3: woodhouse.api.v2.clients.SystemSlot
+	(*GetUpdateReportsRequest)(nil),        // 4: woodhouse.api.v2.clients.GetUpdateReportsRequest
+	(*GetUpdateReportsResponse)(nil),       // 5: woodhouse.api.v2.clients.GetUpdateReportsResponse
+	(*UpdateReport)(nil),                   // 6: woodhouse.api.v2.clients.UpdateReport
+	(*GetWifiStatusRequest)(nil),           // 7: woodhouse.api.v2.clients.GetWifiStatusRequest
+	(*GetWifiStatusResponse)(nil),          // 8: woodhouse.api.v2.clients.GetWifiStatusResponse
+	(*SystemJoinResult)(nil),               // 9: woodhouse.api.v2.clients.SystemJoinResult
+	(*SystemScanWifiRequest)(nil),          // 10: woodhouse.api.v2.clients.SystemScanWifiRequest
+	(*SystemScanWifiResponse)(nil),         // 11: woodhouse.api.v2.clients.SystemScanWifiResponse
+	(*SystemWifiNetwork)(nil),              // 12: woodhouse.api.v2.clients.SystemWifiNetwork
+	(*SystemJoinWifiRequest)(nil),          // 13: woodhouse.api.v2.clients.SystemJoinWifiRequest
+	(*SystemJoinWifiResponse)(nil),         // 14: woodhouse.api.v2.clients.SystemJoinWifiResponse
+	(*SetSSHRequest)(nil),                  // 15: woodhouse.api.v2.clients.SetSSHRequest
+	(*SetSSHResponse)(nil),                 // 16: woodhouse.api.v2.clients.SetSSHResponse
+	(*RebootRequest)(nil),                  // 17: woodhouse.api.v2.clients.RebootRequest
+	(*RebootResponse)(nil),                 // 18: woodhouse.api.v2.clients.RebootResponse
+	(*ClientFirewallRule)(nil),             // 19: woodhouse.api.v2.clients.ClientFirewallRule
+	(*SetClientFirewallRulesRequest)(nil),  // 20: woodhouse.api.v2.clients.SetClientFirewallRulesRequest
+	(*SetClientFirewallRulesResponse)(nil), // 21: woodhouse.api.v2.clients.SetClientFirewallRulesResponse
+	(*FactoryResetRequest)(nil),            // 22: woodhouse.api.v2.clients.FactoryResetRequest
+	(*FactoryResetResponse)(nil),           // 23: woodhouse.api.v2.clients.FactoryResetResponse
+	(*SetRemoteSupportRequest)(nil),        // 24: woodhouse.api.v2.clients.SetRemoteSupportRequest
+	(*SetRemoteSupportResponse)(nil),       // 25: woodhouse.api.v2.clients.SetRemoteSupportResponse
 }
 var file_clients_system_service_proto_depIdxs = []int32{
 	3,  // 0: woodhouse.api.v2.clients.GetSystemInfoResponse.slots:type_name -> woodhouse.api.v2.clients.SystemSlot
@@ -1374,29 +1536,30 @@ var file_clients_system_service_proto_depIdxs = []int32{
 	6,  // 2: woodhouse.api.v2.clients.GetUpdateReportsResponse.reports:type_name -> woodhouse.api.v2.clients.UpdateReport
 	9,  // 3: woodhouse.api.v2.clients.GetWifiStatusResponse.last_join:type_name -> woodhouse.api.v2.clients.SystemJoinResult
 	12, // 4: woodhouse.api.v2.clients.SystemScanWifiResponse.networks:type_name -> woodhouse.api.v2.clients.SystemWifiNetwork
-	0,  // 5: woodhouse.api.v2.clients.SystemService.GetSystemInfo:input_type -> woodhouse.api.v2.clients.GetSystemInfoRequest
-	4,  // 6: woodhouse.api.v2.clients.SystemService.GetUpdateReports:input_type -> woodhouse.api.v2.clients.GetUpdateReportsRequest
-	7,  // 7: woodhouse.api.v2.clients.SystemService.GetWifiStatus:input_type -> woodhouse.api.v2.clients.GetWifiStatusRequest
-	10, // 8: woodhouse.api.v2.clients.SystemService.ScanWifi:input_type -> woodhouse.api.v2.clients.SystemScanWifiRequest
-	13, // 9: woodhouse.api.v2.clients.SystemService.JoinWifi:input_type -> woodhouse.api.v2.clients.SystemJoinWifiRequest
-	15, // 10: woodhouse.api.v2.clients.SystemService.SetSSH:input_type -> woodhouse.api.v2.clients.SetSSHRequest
-	17, // 11: woodhouse.api.v2.clients.SystemService.Reboot:input_type -> woodhouse.api.v2.clients.RebootRequest
-	19, // 12: woodhouse.api.v2.clients.SystemService.FactoryReset:input_type -> woodhouse.api.v2.clients.FactoryResetRequest
-	21, // 13: woodhouse.api.v2.clients.SystemService.SetRemoteSupport:input_type -> woodhouse.api.v2.clients.SetRemoteSupportRequest
-	1,  // 14: woodhouse.api.v2.clients.SystemService.GetSystemInfo:output_type -> woodhouse.api.v2.clients.GetSystemInfoResponse
-	5,  // 15: woodhouse.api.v2.clients.SystemService.GetUpdateReports:output_type -> woodhouse.api.v2.clients.GetUpdateReportsResponse
-	8,  // 16: woodhouse.api.v2.clients.SystemService.GetWifiStatus:output_type -> woodhouse.api.v2.clients.GetWifiStatusResponse
-	11, // 17: woodhouse.api.v2.clients.SystemService.ScanWifi:output_type -> woodhouse.api.v2.clients.SystemScanWifiResponse
-	14, // 18: woodhouse.api.v2.clients.SystemService.JoinWifi:output_type -> woodhouse.api.v2.clients.SystemJoinWifiResponse
-	16, // 19: woodhouse.api.v2.clients.SystemService.SetSSH:output_type -> woodhouse.api.v2.clients.SetSSHResponse
-	18, // 20: woodhouse.api.v2.clients.SystemService.Reboot:output_type -> woodhouse.api.v2.clients.RebootResponse
-	20, // 21: woodhouse.api.v2.clients.SystemService.FactoryReset:output_type -> woodhouse.api.v2.clients.FactoryResetResponse
-	22, // 22: woodhouse.api.v2.clients.SystemService.SetRemoteSupport:output_type -> woodhouse.api.v2.clients.SetRemoteSupportResponse
-	14, // [14:23] is the sub-list for method output_type
-	5,  // [5:14] is the sub-list for method input_type
-	5,  // [5:5] is the sub-list for extension type_name
-	5,  // [5:5] is the sub-list for extension extendee
-	0,  // [0:5] is the sub-list for field type_name
+	19, // 5: woodhouse.api.v2.clients.SetClientFirewallRulesRequest.rules:type_name -> woodhouse.api.v2.clients.ClientFirewallRule
+	0,  // 6: woodhouse.api.v2.clients.SystemService.GetSystemInfo:input_type -> woodhouse.api.v2.clients.GetSystemInfoRequest
+	4,  // 7: woodhouse.api.v2.clients.SystemService.GetUpdateReports:input_type -> woodhouse.api.v2.clients.GetUpdateReportsRequest
+	7,  // 8: woodhouse.api.v2.clients.SystemService.GetWifiStatus:input_type -> woodhouse.api.v2.clients.GetWifiStatusRequest
+	10, // 9: woodhouse.api.v2.clients.SystemService.ScanWifi:input_type -> woodhouse.api.v2.clients.SystemScanWifiRequest
+	13, // 10: woodhouse.api.v2.clients.SystemService.JoinWifi:input_type -> woodhouse.api.v2.clients.SystemJoinWifiRequest
+	15, // 11: woodhouse.api.v2.clients.SystemService.SetSSH:input_type -> woodhouse.api.v2.clients.SetSSHRequest
+	17, // 12: woodhouse.api.v2.clients.SystemService.Reboot:input_type -> woodhouse.api.v2.clients.RebootRequest
+	22, // 13: woodhouse.api.v2.clients.SystemService.FactoryReset:input_type -> woodhouse.api.v2.clients.FactoryResetRequest
+	24, // 14: woodhouse.api.v2.clients.SystemService.SetRemoteSupport:input_type -> woodhouse.api.v2.clients.SetRemoteSupportRequest
+	1,  // 15: woodhouse.api.v2.clients.SystemService.GetSystemInfo:output_type -> woodhouse.api.v2.clients.GetSystemInfoResponse
+	5,  // 16: woodhouse.api.v2.clients.SystemService.GetUpdateReports:output_type -> woodhouse.api.v2.clients.GetUpdateReportsResponse
+	8,  // 17: woodhouse.api.v2.clients.SystemService.GetWifiStatus:output_type -> woodhouse.api.v2.clients.GetWifiStatusResponse
+	11, // 18: woodhouse.api.v2.clients.SystemService.ScanWifi:output_type -> woodhouse.api.v2.clients.SystemScanWifiResponse
+	14, // 19: woodhouse.api.v2.clients.SystemService.JoinWifi:output_type -> woodhouse.api.v2.clients.SystemJoinWifiResponse
+	16, // 20: woodhouse.api.v2.clients.SystemService.SetSSH:output_type -> woodhouse.api.v2.clients.SetSSHResponse
+	18, // 21: woodhouse.api.v2.clients.SystemService.Reboot:output_type -> woodhouse.api.v2.clients.RebootResponse
+	23, // 22: woodhouse.api.v2.clients.SystemService.FactoryReset:output_type -> woodhouse.api.v2.clients.FactoryResetResponse
+	25, // 23: woodhouse.api.v2.clients.SystemService.SetRemoteSupport:output_type -> woodhouse.api.v2.clients.SetRemoteSupportResponse
+	15, // [15:24] is the sub-list for method output_type
+	6,  // [6:15] is the sub-list for method input_type
+	6,  // [6:6] is the sub-list for extension type_name
+	6,  // [6:6] is the sub-list for extension extendee
+	0,  // [0:6] is the sub-list for field type_name
 }
 
 func init() { file_clients_system_service_proto_init() }
@@ -1410,7 +1573,7 @@ func file_clients_system_service_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_clients_system_service_proto_rawDesc), len(file_clients_system_service_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   23,
+			NumMessages:   26,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

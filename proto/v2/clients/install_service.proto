@@ -3,6 +3,8 @@ syntax = "proto3";
 package woodhouse.api.v2.clients;
 option go_package = "github.com/jimjibone/woodhouse-api/go/v2/clients;clientsapi";
 
+import "clients/system_service.proto";
+
 // ClientInstallService installs official woodhouse clients (bridges and
 // reactors) as containers, from a signed catalogue, using podman or Docker on
 // the host running woodhouse-core. It is called with admin access tokens only.
@@ -51,6 +53,10 @@ service ClientInstallService {
 
     // Stream the log output of an installed client's container.
     rpc StreamLogs(StreamLogsRequest) returns (stream LogLine);
+
+    // Get the firewall rules the installed clients need and who applies
+    // them: the woodhouse-os agent, or the user by hand.
+    rpc GetFirewall(GetFirewallRequest) returns (GetFirewallResponse);
 }
 
 message GetEngineStatusRequest {}
@@ -72,6 +78,31 @@ message GetEngineStatusResponse {
     // Things the admin should know, e.g. that a rootful Docker engine makes
     // core root-equivalent.
     repeated string warnings = 7;
+}
+
+message GetFirewallRequest {}
+
+enum FirewallMode {
+    FIREWALL_MODE_UNSPECIFIED = 0;
+    // Core hands the rules to the woodhouse-os agent, which applies them.
+    FIREWALL_MODE_OS_MANAGED = 1;
+    // Core cannot change the firewall; the user applies the rules by hand.
+    FIREWALL_MODE_MANUAL = 2;
+}
+
+message GetFirewallResponse {
+    FirewallMode mode = 1;
+
+    // The complete desired set: every port of every installed client, running
+    // or stopped.
+    repeated ClientFirewallRule rules = 2;
+
+    // OS_MANAGED only: true once the agent has accepted the current set.
+    bool applied = 3;
+
+    // OS_MANAGED only: why the last push to the agent failed, empty if it
+    // succeeded or none was tried yet.
+    string last_error = 4;
 }
 
 message GetCatalogueRequest {
@@ -127,6 +158,16 @@ message ClientPermissions {
     string network = 1; // "none", "outbound" or "host".
 
     repeated DevicePermission devices = 2;
+
+    // Inbound ports opened on the local network. Only with network "host".
+    // Granting the network permission grants the ports.
+    repeated PortPermission ports = 3;
+}
+
+message PortPermission {
+    string protocol    = 1; // "udp" or "tcp".
+    uint32 port        = 2; // 1-65535.
+    string description = 3;
 }
 
 message DevicePermission {
