@@ -148,11 +148,21 @@ message ClientFirewallRule {
 
 message SetClientFirewallRulesRequest {
     // The complete desired set. It replaces whatever the agent had; an empty
-    // list removes every client rule. Idempotent.
+    // list removes every client rule. Idempotent. A malformed rule (unknown
+    // protocol, port outside 1-65535) fails the whole call.
     repeated ClientFirewallRule rules = 1;
 }
 
-message SetClientFirewallRulesResponse {}
+message SetClientFirewallRulesResponse {
+    // Rules the agent did not apply, e.g. for a port the OS itself uses. The
+    // others in the request were applied.
+    repeated RefusedFirewallRule refused = 1;
+}
+
+message RefusedFirewallRule {
+    ClientFirewallRule rule = 1;
+    string reason = 2;
+}
 
 message FactoryResetRequest {
     // Must be true; guards against accidental calls.
