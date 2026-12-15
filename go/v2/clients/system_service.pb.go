@@ -8,7 +8,8 @@
 // SSH, reboot and factory reset. Served by woodhouse-core to admins and
 // forwarded to the device agent (local.AgentService), which does the work.
 // On a woodhouse-core that is not running on woodhouse-os every call fails
-// with UNAVAILABLE.
+// with UNAVAILABLE, except GetUpdateWindow and SetUpdateWindow, which core
+// answers itself.
 
 package clientsapi
 
@@ -26,6 +27,66 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+type OsUpdatePhase int32
+
+const (
+	OsUpdatePhase_OS_UPDATE_PHASE_IDLE        OsUpdatePhase = 0
+	OsUpdatePhase_OS_UPDATE_PHASE_CHECKING    OsUpdatePhase = 1
+	OsUpdatePhase_OS_UPDATE_PHASE_DOWNLOADING OsUpdatePhase = 2
+	OsUpdatePhase_OS_UPDATE_PHASE_INSTALLING  OsUpdatePhase = 3
+	// Installed; the reboot into it has been requested.
+	OsUpdatePhase_OS_UPDATE_PHASE_REBOOTING OsUpdatePhase = 4
+	// Running the new version on trial: its health check has not passed yet.
+	OsUpdatePhase_OS_UPDATE_PHASE_TRIAL OsUpdatePhase = 5
+)
+
+// Enum value maps for OsUpdatePhase.
+var (
+	OsUpdatePhase_name = map[int32]string{
+		0: "OS_UPDATE_PHASE_IDLE",
+		1: "OS_UPDATE_PHASE_CHECKING",
+		2: "OS_UPDATE_PHASE_DOWNLOADING",
+		3: "OS_UPDATE_PHASE_INSTALLING",
+		4: "OS_UPDATE_PHASE_REBOOTING",
+		5: "OS_UPDATE_PHASE_TRIAL",
+	}
+	OsUpdatePhase_value = map[string]int32{
+		"OS_UPDATE_PHASE_IDLE":        0,
+		"OS_UPDATE_PHASE_CHECKING":    1,
+		"OS_UPDATE_PHASE_DOWNLOADING": 2,
+		"OS_UPDATE_PHASE_INSTALLING":  3,
+		"OS_UPDATE_PHASE_REBOOTING":   4,
+		"OS_UPDATE_PHASE_TRIAL":       5,
+	}
+)
+
+func (x OsUpdatePhase) Enum() *OsUpdatePhase {
+	p := new(OsUpdatePhase)
+	*p = x
+	return p
+}
+
+func (x OsUpdatePhase) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (OsUpdatePhase) Descriptor() protoreflect.EnumDescriptor {
+	return file_clients_system_service_proto_enumTypes[0].Descriptor()
+}
+
+func (OsUpdatePhase) Type() protoreflect.EnumType {
+	return &file_clients_system_service_proto_enumTypes[0]
+}
+
+func (x OsUpdatePhase) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use OsUpdatePhase.Descriptor instead.
+func (OsUpdatePhase) EnumDescriptor() ([]byte, []int) {
+	return file_clients_system_service_proto_rawDescGZIP(), []int{0}
+}
 
 type GetSystemInfoRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -1456,6 +1517,688 @@ func (*SetRemoteSupportResponse) Descriptor() ([]byte, []int) {
 	return file_clients_system_service_proto_rawDescGZIP(), []int{26}
 }
 
+type UpdateWindow struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Minutes after midnight, 0-1439. A window that ends before it starts
+	// runs over midnight. At least 60 minutes long.
+	StartMinute uint32 `protobuf:"varint,1,opt,name=start_minute,json=startMinute,proto3" json:"start_minute,omitempty"`
+	EndMinute   uint32 `protobuf:"varint,2,opt,name=end_minute,json=endMinute,proto3" json:"end_minute,omitempty"`
+	// IANA name, e.g. "Europe/London". Empty means the host's time zone,
+	// which is UTC on woodhouse-os.
+	TimeZone      string `protobuf:"bytes,3,opt,name=time_zone,json=timeZone,proto3" json:"time_zone,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateWindow) Reset() {
+	*x = UpdateWindow{}
+	mi := &file_clients_system_service_proto_msgTypes[27]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateWindow) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateWindow) ProtoMessage() {}
+
+func (x *UpdateWindow) ProtoReflect() protoreflect.Message {
+	mi := &file_clients_system_service_proto_msgTypes[27]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateWindow.ProtoReflect.Descriptor instead.
+func (*UpdateWindow) Descriptor() ([]byte, []int) {
+	return file_clients_system_service_proto_rawDescGZIP(), []int{27}
+}
+
+func (x *UpdateWindow) GetStartMinute() uint32 {
+	if x != nil {
+		return x.StartMinute
+	}
+	return 0
+}
+
+func (x *UpdateWindow) GetEndMinute() uint32 {
+	if x != nil {
+		return x.EndMinute
+	}
+	return 0
+}
+
+func (x *UpdateWindow) GetTimeZone() string {
+	if x != nil {
+		return x.TimeZone
+	}
+	return ""
+}
+
+type GetUpdateWindowRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetUpdateWindowRequest) Reset() {
+	*x = GetUpdateWindowRequest{}
+	mi := &file_clients_system_service_proto_msgTypes[28]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetUpdateWindowRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetUpdateWindowRequest) ProtoMessage() {}
+
+func (x *GetUpdateWindowRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_clients_system_service_proto_msgTypes[28]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetUpdateWindowRequest.ProtoReflect.Descriptor instead.
+func (*GetUpdateWindowRequest) Descriptor() ([]byte, []int) {
+	return file_clients_system_service_proto_rawDescGZIP(), []int{28}
+}
+
+type GetUpdateWindowResponse struct {
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	Window *UpdateWindow          `protobuf:"bytes,1,opt,name=window,proto3" json:"window,omitempty"`
+	// False while the window is the default, so a UI can suggest the
+	// viewer's time zone.
+	Configured bool `protobuf:"varint,2,opt,name=configured,proto3" json:"configured,omitempty"`
+	// When the window is next open, in Unix milliseconds: now if it is open.
+	NextOpenMs    int64 `protobuf:"zigzag64,3,opt,name=next_open_ms,json=nextOpenMs,proto3" json:"next_open_ms,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetUpdateWindowResponse) Reset() {
+	*x = GetUpdateWindowResponse{}
+	mi := &file_clients_system_service_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetUpdateWindowResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetUpdateWindowResponse) ProtoMessage() {}
+
+func (x *GetUpdateWindowResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_clients_system_service_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetUpdateWindowResponse.ProtoReflect.Descriptor instead.
+func (*GetUpdateWindowResponse) Descriptor() ([]byte, []int) {
+	return file_clients_system_service_proto_rawDescGZIP(), []int{29}
+}
+
+func (x *GetUpdateWindowResponse) GetWindow() *UpdateWindow {
+	if x != nil {
+		return x.Window
+	}
+	return nil
+}
+
+func (x *GetUpdateWindowResponse) GetConfigured() bool {
+	if x != nil {
+		return x.Configured
+	}
+	return false
+}
+
+func (x *GetUpdateWindowResponse) GetNextOpenMs() int64 {
+	if x != nil {
+		return x.NextOpenMs
+	}
+	return 0
+}
+
+type SetUpdateWindowRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Window        *UpdateWindow          `protobuf:"bytes,1,opt,name=window,proto3" json:"window,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetUpdateWindowRequest) Reset() {
+	*x = SetUpdateWindowRequest{}
+	mi := &file_clients_system_service_proto_msgTypes[30]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetUpdateWindowRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetUpdateWindowRequest) ProtoMessage() {}
+
+func (x *SetUpdateWindowRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_clients_system_service_proto_msgTypes[30]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetUpdateWindowRequest.ProtoReflect.Descriptor instead.
+func (*SetUpdateWindowRequest) Descriptor() ([]byte, []int) {
+	return file_clients_system_service_proto_rawDescGZIP(), []int{30}
+}
+
+func (x *SetUpdateWindowRequest) GetWindow() *UpdateWindow {
+	if x != nil {
+		return x.Window
+	}
+	return nil
+}
+
+type SetUpdateWindowResponse struct {
+	state         protoimpl.MessageState   `protogen:"open.v1"`
+	Current       *GetUpdateWindowResponse `protobuf:"bytes,1,opt,name=current,proto3" json:"current,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetUpdateWindowResponse) Reset() {
+	*x = SetUpdateWindowResponse{}
+	mi := &file_clients_system_service_proto_msgTypes[31]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetUpdateWindowResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetUpdateWindowResponse) ProtoMessage() {}
+
+func (x *SetUpdateWindowResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_clients_system_service_proto_msgTypes[31]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetUpdateWindowResponse.ProtoReflect.Descriptor instead.
+func (*SetUpdateWindowResponse) Descriptor() ([]byte, []int) {
+	return file_clients_system_service_proto_rawDescGZIP(), []int{31}
+}
+
+func (x *SetUpdateWindowResponse) GetCurrent() *GetUpdateWindowResponse {
+	if x != nil {
+		return x.Current
+	}
+	return nil
+}
+
+type GetUpdateStatusRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetUpdateStatusRequest) Reset() {
+	*x = GetUpdateStatusRequest{}
+	mi := &file_clients_system_service_proto_msgTypes[32]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetUpdateStatusRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetUpdateStatusRequest) ProtoMessage() {}
+
+func (x *GetUpdateStatusRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_clients_system_service_proto_msgTypes[32]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetUpdateStatusRequest.ProtoReflect.Descriptor instead.
+func (*GetUpdateStatusRequest) Descriptor() ([]byte, []int) {
+	return file_clients_system_service_proto_rawDescGZIP(), []int{32}
+}
+
+type GetUpdateStatusResponse struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	CurrentVersion string                 `protobuf:"bytes,1,opt,name=current_version,json=currentVersion,proto3" json:"current_version,omitempty"`
+	Channel        string                 `protobuf:"bytes,2,opt,name=channel,proto3" json:"channel,omitempty"`
+	// Install new versions automatically, in the update window.
+	Auto bool `protobuf:"varint,3,opt,name=auto,proto3" json:"auto,omitempty"`
+	// Development builds never update, by hand or automatically.
+	DevelopmentBuild bool          `protobuf:"varint,4,opt,name=development_build,json=developmentBuild,proto3" json:"development_build,omitempty"`
+	Phase            OsUpdatePhase `protobuf:"varint,5,opt,name=phase,proto3,enum=woodhouse.api.v2.clients.OsUpdatePhase" json:"phase,omitempty"`
+	// Of the download or install in progress, 0-100.
+	ProgressPercent uint32 `protobuf:"varint,6,opt,name=progress_percent,json=progressPercent,proto3" json:"progress_percent,omitempty"`
+	// The version being downloaded, installed or tried, if any.
+	TargetVersion string `protobuf:"bytes,7,opt,name=target_version,json=targetVersion,proto3" json:"target_version,omitempty"`
+	// A newer version that is not installed yet, if any.
+	AvailableVersion string `protobuf:"bytes,8,opt,name=available_version,json=availableVersion,proto3" json:"available_version,omitempty"`
+	// The available version is on the device, verified.
+	Downloaded bool `protobuf:"varint,9,opt,name=downloaded,proto3" json:"downloaded,omitempty"`
+	// A version written to the other slot that is waiting for a reboot.
+	InstalledVersion string `protobuf:"bytes,10,opt,name=installed_version,json=installedVersion,proto3" json:"installed_version,omitempty"`
+	// Zero if never.
+	LastCheckMs int64 `protobuf:"zigzag64,11,opt,name=last_check_ms,json=lastCheckMs,proto3" json:"last_check_ms,omitempty"`
+	// One line on the outcome of the last run.
+	LastResult string `protobuf:"bytes,12,opt,name=last_result,json=lastResult,proto3" json:"last_result,omitempty"`
+	// Why the last run failed; empty if it did not.
+	LastError string `protobuf:"bytes,13,opt,name=last_error,json=lastError,proto3" json:"last_error,omitempty"`
+	// When the available version will be installed automatically; zero if it
+	// will not be.
+	NextInstallMs int64 `protobuf:"zigzag64,14,opt,name=next_install_ms,json=nextInstallMs,proto3" json:"next_install_ms,omitempty"`
+	// Client updates must wait: an OS update is being installed or tried, or
+	// is due in the current window.
+	HoldClients   bool `protobuf:"varint,15,opt,name=hold_clients,json=holdClients,proto3" json:"hold_clients,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetUpdateStatusResponse) Reset() {
+	*x = GetUpdateStatusResponse{}
+	mi := &file_clients_system_service_proto_msgTypes[33]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetUpdateStatusResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetUpdateStatusResponse) ProtoMessage() {}
+
+func (x *GetUpdateStatusResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_clients_system_service_proto_msgTypes[33]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetUpdateStatusResponse.ProtoReflect.Descriptor instead.
+func (*GetUpdateStatusResponse) Descriptor() ([]byte, []int) {
+	return file_clients_system_service_proto_rawDescGZIP(), []int{33}
+}
+
+func (x *GetUpdateStatusResponse) GetCurrentVersion() string {
+	if x != nil {
+		return x.CurrentVersion
+	}
+	return ""
+}
+
+func (x *GetUpdateStatusResponse) GetChannel() string {
+	if x != nil {
+		return x.Channel
+	}
+	return ""
+}
+
+func (x *GetUpdateStatusResponse) GetAuto() bool {
+	if x != nil {
+		return x.Auto
+	}
+	return false
+}
+
+func (x *GetUpdateStatusResponse) GetDevelopmentBuild() bool {
+	if x != nil {
+		return x.DevelopmentBuild
+	}
+	return false
+}
+
+func (x *GetUpdateStatusResponse) GetPhase() OsUpdatePhase {
+	if x != nil {
+		return x.Phase
+	}
+	return OsUpdatePhase_OS_UPDATE_PHASE_IDLE
+}
+
+func (x *GetUpdateStatusResponse) GetProgressPercent() uint32 {
+	if x != nil {
+		return x.ProgressPercent
+	}
+	return 0
+}
+
+func (x *GetUpdateStatusResponse) GetTargetVersion() string {
+	if x != nil {
+		return x.TargetVersion
+	}
+	return ""
+}
+
+func (x *GetUpdateStatusResponse) GetAvailableVersion() string {
+	if x != nil {
+		return x.AvailableVersion
+	}
+	return ""
+}
+
+func (x *GetUpdateStatusResponse) GetDownloaded() bool {
+	if x != nil {
+		return x.Downloaded
+	}
+	return false
+}
+
+func (x *GetUpdateStatusResponse) GetInstalledVersion() string {
+	if x != nil {
+		return x.InstalledVersion
+	}
+	return ""
+}
+
+func (x *GetUpdateStatusResponse) GetLastCheckMs() int64 {
+	if x != nil {
+		return x.LastCheckMs
+	}
+	return 0
+}
+
+func (x *GetUpdateStatusResponse) GetLastResult() string {
+	if x != nil {
+		return x.LastResult
+	}
+	return ""
+}
+
+func (x *GetUpdateStatusResponse) GetLastError() string {
+	if x != nil {
+		return x.LastError
+	}
+	return ""
+}
+
+func (x *GetUpdateStatusResponse) GetNextInstallMs() int64 {
+	if x != nil {
+		return x.NextInstallMs
+	}
+	return 0
+}
+
+func (x *GetUpdateStatusResponse) GetHoldClients() bool {
+	if x != nil {
+		return x.HoldClients
+	}
+	return false
+}
+
+type CheckForUpdateRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CheckForUpdateRequest) Reset() {
+	*x = CheckForUpdateRequest{}
+	mi := &file_clients_system_service_proto_msgTypes[34]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CheckForUpdateRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CheckForUpdateRequest) ProtoMessage() {}
+
+func (x *CheckForUpdateRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_clients_system_service_proto_msgTypes[34]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CheckForUpdateRequest.ProtoReflect.Descriptor instead.
+func (*CheckForUpdateRequest) Descriptor() ([]byte, []int) {
+	return file_clients_system_service_proto_rawDescGZIP(), []int{34}
+}
+
+type CheckForUpdateResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CheckForUpdateResponse) Reset() {
+	*x = CheckForUpdateResponse{}
+	mi := &file_clients_system_service_proto_msgTypes[35]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CheckForUpdateResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CheckForUpdateResponse) ProtoMessage() {}
+
+func (x *CheckForUpdateResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_clients_system_service_proto_msgTypes[35]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CheckForUpdateResponse.ProtoReflect.Descriptor instead.
+func (*CheckForUpdateResponse) Descriptor() ([]byte, []int) {
+	return file_clients_system_service_proto_rawDescGZIP(), []int{35}
+}
+
+type InstallUpdateRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *InstallUpdateRequest) Reset() {
+	*x = InstallUpdateRequest{}
+	mi := &file_clients_system_service_proto_msgTypes[36]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *InstallUpdateRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*InstallUpdateRequest) ProtoMessage() {}
+
+func (x *InstallUpdateRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_clients_system_service_proto_msgTypes[36]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use InstallUpdateRequest.ProtoReflect.Descriptor instead.
+func (*InstallUpdateRequest) Descriptor() ([]byte, []int) {
+	return file_clients_system_service_proto_rawDescGZIP(), []int{36}
+}
+
+type InstallUpdateResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *InstallUpdateResponse) Reset() {
+	*x = InstallUpdateResponse{}
+	mi := &file_clients_system_service_proto_msgTypes[37]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *InstallUpdateResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*InstallUpdateResponse) ProtoMessage() {}
+
+func (x *InstallUpdateResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_clients_system_service_proto_msgTypes[37]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use InstallUpdateResponse.ProtoReflect.Descriptor instead.
+func (*InstallUpdateResponse) Descriptor() ([]byte, []int) {
+	return file_clients_system_service_proto_rawDescGZIP(), []int{37}
+}
+
+type SetUpdatePolicyRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Unset fields are not changed.
+	Auto          *bool `protobuf:"varint,1,opt,name=auto,proto3,oneof" json:"auto,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetUpdatePolicyRequest) Reset() {
+	*x = SetUpdatePolicyRequest{}
+	mi := &file_clients_system_service_proto_msgTypes[38]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetUpdatePolicyRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetUpdatePolicyRequest) ProtoMessage() {}
+
+func (x *SetUpdatePolicyRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_clients_system_service_proto_msgTypes[38]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetUpdatePolicyRequest.ProtoReflect.Descriptor instead.
+func (*SetUpdatePolicyRequest) Descriptor() ([]byte, []int) {
+	return file_clients_system_service_proto_rawDescGZIP(), []int{38}
+}
+
+func (x *SetUpdatePolicyRequest) GetAuto() bool {
+	if x != nil && x.Auto != nil {
+		return *x.Auto
+	}
+	return false
+}
+
+type SetUpdatePolicyResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetUpdatePolicyResponse) Reset() {
+	*x = SetUpdatePolicyResponse{}
+	mi := &file_clients_system_service_proto_msgTypes[39]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetUpdatePolicyResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetUpdatePolicyResponse) ProtoMessage() {}
+
+func (x *SetUpdatePolicyResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_clients_system_service_proto_msgTypes[39]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetUpdatePolicyResponse.ProtoReflect.Descriptor instead.
+func (*SetUpdatePolicyResponse) Descriptor() ([]byte, []int) {
+	return file_clients_system_service_proto_rawDescGZIP(), []int{39}
+}
+
 var File_clients_system_service_proto protoreflect.FileDescriptor
 
 const file_clients_system_service_proto_rawDesc = "" +
@@ -1544,7 +2287,61 @@ const file_clients_system_service_proto_rawDesc = "" +
 	"\x17SetRemoteSupportRequest\x12\x18\n" +
 	"\aenabled\x18\x01 \x01(\bR\aenabled\x12\x19\n" +
 	"\bauth_key\x18\x02 \x01(\tR\aauthKey\"\x1a\n" +
-	"\x18SetRemoteSupportResponse2\x82\b\n" +
+	"\x18SetRemoteSupportResponse\"m\n" +
+	"\fUpdateWindow\x12!\n" +
+	"\fstart_minute\x18\x01 \x01(\rR\vstartMinute\x12\x1d\n" +
+	"\n" +
+	"end_minute\x18\x02 \x01(\rR\tendMinute\x12\x1b\n" +
+	"\ttime_zone\x18\x03 \x01(\tR\btimeZone\"\x18\n" +
+	"\x16GetUpdateWindowRequest\"\x9b\x01\n" +
+	"\x17GetUpdateWindowResponse\x12>\n" +
+	"\x06window\x18\x01 \x01(\v2&.woodhouse.api.v2.clients.UpdateWindowR\x06window\x12\x1e\n" +
+	"\n" +
+	"configured\x18\x02 \x01(\bR\n" +
+	"configured\x12 \n" +
+	"\fnext_open_ms\x18\x03 \x01(\x12R\n" +
+	"nextOpenMs\"X\n" +
+	"\x16SetUpdateWindowRequest\x12>\n" +
+	"\x06window\x18\x01 \x01(\v2&.woodhouse.api.v2.clients.UpdateWindowR\x06window\"f\n" +
+	"\x17SetUpdateWindowResponse\x12K\n" +
+	"\acurrent\x18\x01 \x01(\v21.woodhouse.api.v2.clients.GetUpdateWindowResponseR\acurrent\"\x18\n" +
+	"\x16GetUpdateStatusRequest\"\xd7\x04\n" +
+	"\x17GetUpdateStatusResponse\x12'\n" +
+	"\x0fcurrent_version\x18\x01 \x01(\tR\x0ecurrentVersion\x12\x18\n" +
+	"\achannel\x18\x02 \x01(\tR\achannel\x12\x12\n" +
+	"\x04auto\x18\x03 \x01(\bR\x04auto\x12+\n" +
+	"\x11development_build\x18\x04 \x01(\bR\x10developmentBuild\x12=\n" +
+	"\x05phase\x18\x05 \x01(\x0e2'.woodhouse.api.v2.clients.OsUpdatePhaseR\x05phase\x12)\n" +
+	"\x10progress_percent\x18\x06 \x01(\rR\x0fprogressPercent\x12%\n" +
+	"\x0etarget_version\x18\a \x01(\tR\rtargetVersion\x12+\n" +
+	"\x11available_version\x18\b \x01(\tR\x10availableVersion\x12\x1e\n" +
+	"\n" +
+	"downloaded\x18\t \x01(\bR\n" +
+	"downloaded\x12+\n" +
+	"\x11installed_version\x18\n" +
+	" \x01(\tR\x10installedVersion\x12\"\n" +
+	"\rlast_check_ms\x18\v \x01(\x12R\vlastCheckMs\x12\x1f\n" +
+	"\vlast_result\x18\f \x01(\tR\n" +
+	"lastResult\x12\x1d\n" +
+	"\n" +
+	"last_error\x18\r \x01(\tR\tlastError\x12&\n" +
+	"\x0fnext_install_ms\x18\x0e \x01(\x12R\rnextInstallMs\x12!\n" +
+	"\fhold_clients\x18\x0f \x01(\bR\vholdClients\"\x17\n" +
+	"\x15CheckForUpdateRequest\"\x18\n" +
+	"\x16CheckForUpdateResponse\"\x16\n" +
+	"\x14InstallUpdateRequest\"\x17\n" +
+	"\x15InstallUpdateResponse\":\n" +
+	"\x16SetUpdatePolicyRequest\x12\x17\n" +
+	"\x04auto\x18\x01 \x01(\bH\x00R\x04auto\x88\x01\x01B\a\n" +
+	"\x05_auto\"\x19\n" +
+	"\x17SetUpdatePolicyResponse*\xc2\x01\n" +
+	"\rOsUpdatePhase\x12\x18\n" +
+	"\x14OS_UPDATE_PHASE_IDLE\x10\x00\x12\x1c\n" +
+	"\x18OS_UPDATE_PHASE_CHECKING\x10\x01\x12\x1f\n" +
+	"\x1bOS_UPDATE_PHASE_DOWNLOADING\x10\x02\x12\x1e\n" +
+	"\x1aOS_UPDATE_PHASE_INSTALLING\x10\x03\x12\x1d\n" +
+	"\x19OS_UPDATE_PHASE_REBOOTING\x10\x04\x12\x19\n" +
+	"\x15OS_UPDATE_PHASE_TRIAL\x10\x052\xd5\r\n" +
 	"\rSystemService\x12r\n" +
 	"\rGetSystemInfo\x12..woodhouse.api.v2.clients.GetSystemInfoRequest\x1a/.woodhouse.api.v2.clients.GetSystemInfoResponse\"\x00\x12{\n" +
 	"\x10GetUpdateReports\x121.woodhouse.api.v2.clients.GetUpdateReportsRequest\x1a2.woodhouse.api.v2.clients.GetUpdateReportsResponse\"\x00\x12r\n" +
@@ -1554,7 +2351,13 @@ const file_clients_system_service_proto_rawDesc = "" +
 	"\x06SetSSH\x12'.woodhouse.api.v2.clients.SetSSHRequest\x1a(.woodhouse.api.v2.clients.SetSSHResponse\"\x00\x12]\n" +
 	"\x06Reboot\x12'.woodhouse.api.v2.clients.RebootRequest\x1a(.woodhouse.api.v2.clients.RebootResponse\"\x00\x12o\n" +
 	"\fFactoryReset\x12-.woodhouse.api.v2.clients.FactoryResetRequest\x1a..woodhouse.api.v2.clients.FactoryResetResponse\"\x00\x12{\n" +
-	"\x10SetRemoteSupport\x121.woodhouse.api.v2.clients.SetRemoteSupportRequest\x1a2.woodhouse.api.v2.clients.SetRemoteSupportResponse\"\x00B=Z;github.com/jimjibone/woodhouse-api/go/v2/clients;clientsapib\x06proto3"
+	"\x10SetRemoteSupport\x121.woodhouse.api.v2.clients.SetRemoteSupportRequest\x1a2.woodhouse.api.v2.clients.SetRemoteSupportResponse\"\x00\x12x\n" +
+	"\x0fGetUpdateStatus\x120.woodhouse.api.v2.clients.GetUpdateStatusRequest\x1a1.woodhouse.api.v2.clients.GetUpdateStatusResponse\"\x00\x12u\n" +
+	"\x0eCheckForUpdate\x12/.woodhouse.api.v2.clients.CheckForUpdateRequest\x1a0.woodhouse.api.v2.clients.CheckForUpdateResponse\"\x00\x12r\n" +
+	"\rInstallUpdate\x12..woodhouse.api.v2.clients.InstallUpdateRequest\x1a/.woodhouse.api.v2.clients.InstallUpdateResponse\"\x00\x12x\n" +
+	"\x0fSetUpdatePolicy\x120.woodhouse.api.v2.clients.SetUpdatePolicyRequest\x1a1.woodhouse.api.v2.clients.SetUpdatePolicyResponse\"\x00\x12x\n" +
+	"\x0fGetUpdateWindow\x120.woodhouse.api.v2.clients.GetUpdateWindowRequest\x1a1.woodhouse.api.v2.clients.GetUpdateWindowResponse\"\x00\x12x\n" +
+	"\x0fSetUpdateWindow\x120.woodhouse.api.v2.clients.SetUpdateWindowRequest\x1a1.woodhouse.api.v2.clients.SetUpdateWindowResponse\"\x00B=Z;github.com/jimjibone/woodhouse-api/go/v2/clients;clientsapib\x06proto3"
 
 var (
 	file_clients_system_service_proto_rawDescOnce sync.Once
@@ -1568,68 +2371,99 @@ func file_clients_system_service_proto_rawDescGZIP() []byte {
 	return file_clients_system_service_proto_rawDescData
 }
 
-var file_clients_system_service_proto_msgTypes = make([]protoimpl.MessageInfo, 27)
+var file_clients_system_service_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
+var file_clients_system_service_proto_msgTypes = make([]protoimpl.MessageInfo, 40)
 var file_clients_system_service_proto_goTypes = []any{
-	(*GetSystemInfoRequest)(nil),           // 0: woodhouse.api.v2.clients.GetSystemInfoRequest
-	(*GetSystemInfoResponse)(nil),          // 1: woodhouse.api.v2.clients.GetSystemInfoResponse
-	(*RemoteSupport)(nil),                  // 2: woodhouse.api.v2.clients.RemoteSupport
-	(*SystemSlot)(nil),                     // 3: woodhouse.api.v2.clients.SystemSlot
-	(*GetUpdateReportsRequest)(nil),        // 4: woodhouse.api.v2.clients.GetUpdateReportsRequest
-	(*GetUpdateReportsResponse)(nil),       // 5: woodhouse.api.v2.clients.GetUpdateReportsResponse
-	(*UpdateReport)(nil),                   // 6: woodhouse.api.v2.clients.UpdateReport
-	(*GetWifiStatusRequest)(nil),           // 7: woodhouse.api.v2.clients.GetWifiStatusRequest
-	(*GetWifiStatusResponse)(nil),          // 8: woodhouse.api.v2.clients.GetWifiStatusResponse
-	(*SystemJoinResult)(nil),               // 9: woodhouse.api.v2.clients.SystemJoinResult
-	(*SystemScanWifiRequest)(nil),          // 10: woodhouse.api.v2.clients.SystemScanWifiRequest
-	(*SystemScanWifiResponse)(nil),         // 11: woodhouse.api.v2.clients.SystemScanWifiResponse
-	(*SystemWifiNetwork)(nil),              // 12: woodhouse.api.v2.clients.SystemWifiNetwork
-	(*SystemJoinWifiRequest)(nil),          // 13: woodhouse.api.v2.clients.SystemJoinWifiRequest
-	(*SystemJoinWifiResponse)(nil),         // 14: woodhouse.api.v2.clients.SystemJoinWifiResponse
-	(*SetSSHRequest)(nil),                  // 15: woodhouse.api.v2.clients.SetSSHRequest
-	(*SetSSHResponse)(nil),                 // 16: woodhouse.api.v2.clients.SetSSHResponse
-	(*RebootRequest)(nil),                  // 17: woodhouse.api.v2.clients.RebootRequest
-	(*RebootResponse)(nil),                 // 18: woodhouse.api.v2.clients.RebootResponse
-	(*ClientFirewallRule)(nil),             // 19: woodhouse.api.v2.clients.ClientFirewallRule
-	(*SetClientFirewallRulesRequest)(nil),  // 20: woodhouse.api.v2.clients.SetClientFirewallRulesRequest
-	(*SetClientFirewallRulesResponse)(nil), // 21: woodhouse.api.v2.clients.SetClientFirewallRulesResponse
-	(*RefusedFirewallRule)(nil),            // 22: woodhouse.api.v2.clients.RefusedFirewallRule
-	(*FactoryResetRequest)(nil),            // 23: woodhouse.api.v2.clients.FactoryResetRequest
-	(*FactoryResetResponse)(nil),           // 24: woodhouse.api.v2.clients.FactoryResetResponse
-	(*SetRemoteSupportRequest)(nil),        // 25: woodhouse.api.v2.clients.SetRemoteSupportRequest
-	(*SetRemoteSupportResponse)(nil),       // 26: woodhouse.api.v2.clients.SetRemoteSupportResponse
+	(OsUpdatePhase)(0),                     // 0: woodhouse.api.v2.clients.OsUpdatePhase
+	(*GetSystemInfoRequest)(nil),           // 1: woodhouse.api.v2.clients.GetSystemInfoRequest
+	(*GetSystemInfoResponse)(nil),          // 2: woodhouse.api.v2.clients.GetSystemInfoResponse
+	(*RemoteSupport)(nil),                  // 3: woodhouse.api.v2.clients.RemoteSupport
+	(*SystemSlot)(nil),                     // 4: woodhouse.api.v2.clients.SystemSlot
+	(*GetUpdateReportsRequest)(nil),        // 5: woodhouse.api.v2.clients.GetUpdateReportsRequest
+	(*GetUpdateReportsResponse)(nil),       // 6: woodhouse.api.v2.clients.GetUpdateReportsResponse
+	(*UpdateReport)(nil),                   // 7: woodhouse.api.v2.clients.UpdateReport
+	(*GetWifiStatusRequest)(nil),           // 8: woodhouse.api.v2.clients.GetWifiStatusRequest
+	(*GetWifiStatusResponse)(nil),          // 9: woodhouse.api.v2.clients.GetWifiStatusResponse
+	(*SystemJoinResult)(nil),               // 10: woodhouse.api.v2.clients.SystemJoinResult
+	(*SystemScanWifiRequest)(nil),          // 11: woodhouse.api.v2.clients.SystemScanWifiRequest
+	(*SystemScanWifiResponse)(nil),         // 12: woodhouse.api.v2.clients.SystemScanWifiResponse
+	(*SystemWifiNetwork)(nil),              // 13: woodhouse.api.v2.clients.SystemWifiNetwork
+	(*SystemJoinWifiRequest)(nil),          // 14: woodhouse.api.v2.clients.SystemJoinWifiRequest
+	(*SystemJoinWifiResponse)(nil),         // 15: woodhouse.api.v2.clients.SystemJoinWifiResponse
+	(*SetSSHRequest)(nil),                  // 16: woodhouse.api.v2.clients.SetSSHRequest
+	(*SetSSHResponse)(nil),                 // 17: woodhouse.api.v2.clients.SetSSHResponse
+	(*RebootRequest)(nil),                  // 18: woodhouse.api.v2.clients.RebootRequest
+	(*RebootResponse)(nil),                 // 19: woodhouse.api.v2.clients.RebootResponse
+	(*ClientFirewallRule)(nil),             // 20: woodhouse.api.v2.clients.ClientFirewallRule
+	(*SetClientFirewallRulesRequest)(nil),  // 21: woodhouse.api.v2.clients.SetClientFirewallRulesRequest
+	(*SetClientFirewallRulesResponse)(nil), // 22: woodhouse.api.v2.clients.SetClientFirewallRulesResponse
+	(*RefusedFirewallRule)(nil),            // 23: woodhouse.api.v2.clients.RefusedFirewallRule
+	(*FactoryResetRequest)(nil),            // 24: woodhouse.api.v2.clients.FactoryResetRequest
+	(*FactoryResetResponse)(nil),           // 25: woodhouse.api.v2.clients.FactoryResetResponse
+	(*SetRemoteSupportRequest)(nil),        // 26: woodhouse.api.v2.clients.SetRemoteSupportRequest
+	(*SetRemoteSupportResponse)(nil),       // 27: woodhouse.api.v2.clients.SetRemoteSupportResponse
+	(*UpdateWindow)(nil),                   // 28: woodhouse.api.v2.clients.UpdateWindow
+	(*GetUpdateWindowRequest)(nil),         // 29: woodhouse.api.v2.clients.GetUpdateWindowRequest
+	(*GetUpdateWindowResponse)(nil),        // 30: woodhouse.api.v2.clients.GetUpdateWindowResponse
+	(*SetUpdateWindowRequest)(nil),         // 31: woodhouse.api.v2.clients.SetUpdateWindowRequest
+	(*SetUpdateWindowResponse)(nil),        // 32: woodhouse.api.v2.clients.SetUpdateWindowResponse
+	(*GetUpdateStatusRequest)(nil),         // 33: woodhouse.api.v2.clients.GetUpdateStatusRequest
+	(*GetUpdateStatusResponse)(nil),        // 34: woodhouse.api.v2.clients.GetUpdateStatusResponse
+	(*CheckForUpdateRequest)(nil),          // 35: woodhouse.api.v2.clients.CheckForUpdateRequest
+	(*CheckForUpdateResponse)(nil),         // 36: woodhouse.api.v2.clients.CheckForUpdateResponse
+	(*InstallUpdateRequest)(nil),           // 37: woodhouse.api.v2.clients.InstallUpdateRequest
+	(*InstallUpdateResponse)(nil),          // 38: woodhouse.api.v2.clients.InstallUpdateResponse
+	(*SetUpdatePolicyRequest)(nil),         // 39: woodhouse.api.v2.clients.SetUpdatePolicyRequest
+	(*SetUpdatePolicyResponse)(nil),        // 40: woodhouse.api.v2.clients.SetUpdatePolicyResponse
 }
 var file_clients_system_service_proto_depIdxs = []int32{
-	3,  // 0: woodhouse.api.v2.clients.GetSystemInfoResponse.slots:type_name -> woodhouse.api.v2.clients.SystemSlot
-	2,  // 1: woodhouse.api.v2.clients.GetSystemInfoResponse.remote_support:type_name -> woodhouse.api.v2.clients.RemoteSupport
-	6,  // 2: woodhouse.api.v2.clients.GetUpdateReportsResponse.reports:type_name -> woodhouse.api.v2.clients.UpdateReport
-	9,  // 3: woodhouse.api.v2.clients.GetWifiStatusResponse.last_join:type_name -> woodhouse.api.v2.clients.SystemJoinResult
-	12, // 4: woodhouse.api.v2.clients.SystemScanWifiResponse.networks:type_name -> woodhouse.api.v2.clients.SystemWifiNetwork
-	19, // 5: woodhouse.api.v2.clients.SetClientFirewallRulesRequest.rules:type_name -> woodhouse.api.v2.clients.ClientFirewallRule
-	22, // 6: woodhouse.api.v2.clients.SetClientFirewallRulesResponse.refused:type_name -> woodhouse.api.v2.clients.RefusedFirewallRule
-	19, // 7: woodhouse.api.v2.clients.RefusedFirewallRule.rule:type_name -> woodhouse.api.v2.clients.ClientFirewallRule
-	0,  // 8: woodhouse.api.v2.clients.SystemService.GetSystemInfo:input_type -> woodhouse.api.v2.clients.GetSystemInfoRequest
-	4,  // 9: woodhouse.api.v2.clients.SystemService.GetUpdateReports:input_type -> woodhouse.api.v2.clients.GetUpdateReportsRequest
-	7,  // 10: woodhouse.api.v2.clients.SystemService.GetWifiStatus:input_type -> woodhouse.api.v2.clients.GetWifiStatusRequest
-	10, // 11: woodhouse.api.v2.clients.SystemService.ScanWifi:input_type -> woodhouse.api.v2.clients.SystemScanWifiRequest
-	13, // 12: woodhouse.api.v2.clients.SystemService.JoinWifi:input_type -> woodhouse.api.v2.clients.SystemJoinWifiRequest
-	15, // 13: woodhouse.api.v2.clients.SystemService.SetSSH:input_type -> woodhouse.api.v2.clients.SetSSHRequest
-	17, // 14: woodhouse.api.v2.clients.SystemService.Reboot:input_type -> woodhouse.api.v2.clients.RebootRequest
-	23, // 15: woodhouse.api.v2.clients.SystemService.FactoryReset:input_type -> woodhouse.api.v2.clients.FactoryResetRequest
-	25, // 16: woodhouse.api.v2.clients.SystemService.SetRemoteSupport:input_type -> woodhouse.api.v2.clients.SetRemoteSupportRequest
-	1,  // 17: woodhouse.api.v2.clients.SystemService.GetSystemInfo:output_type -> woodhouse.api.v2.clients.GetSystemInfoResponse
-	5,  // 18: woodhouse.api.v2.clients.SystemService.GetUpdateReports:output_type -> woodhouse.api.v2.clients.GetUpdateReportsResponse
-	8,  // 19: woodhouse.api.v2.clients.SystemService.GetWifiStatus:output_type -> woodhouse.api.v2.clients.GetWifiStatusResponse
-	11, // 20: woodhouse.api.v2.clients.SystemService.ScanWifi:output_type -> woodhouse.api.v2.clients.SystemScanWifiResponse
-	14, // 21: woodhouse.api.v2.clients.SystemService.JoinWifi:output_type -> woodhouse.api.v2.clients.SystemJoinWifiResponse
-	16, // 22: woodhouse.api.v2.clients.SystemService.SetSSH:output_type -> woodhouse.api.v2.clients.SetSSHResponse
-	18, // 23: woodhouse.api.v2.clients.SystemService.Reboot:output_type -> woodhouse.api.v2.clients.RebootResponse
-	24, // 24: woodhouse.api.v2.clients.SystemService.FactoryReset:output_type -> woodhouse.api.v2.clients.FactoryResetResponse
-	26, // 25: woodhouse.api.v2.clients.SystemService.SetRemoteSupport:output_type -> woodhouse.api.v2.clients.SetRemoteSupportResponse
-	17, // [17:26] is the sub-list for method output_type
-	8,  // [8:17] is the sub-list for method input_type
-	8,  // [8:8] is the sub-list for extension type_name
-	8,  // [8:8] is the sub-list for extension extendee
-	0,  // [0:8] is the sub-list for field type_name
+	4,  // 0: woodhouse.api.v2.clients.GetSystemInfoResponse.slots:type_name -> woodhouse.api.v2.clients.SystemSlot
+	3,  // 1: woodhouse.api.v2.clients.GetSystemInfoResponse.remote_support:type_name -> woodhouse.api.v2.clients.RemoteSupport
+	7,  // 2: woodhouse.api.v2.clients.GetUpdateReportsResponse.reports:type_name -> woodhouse.api.v2.clients.UpdateReport
+	10, // 3: woodhouse.api.v2.clients.GetWifiStatusResponse.last_join:type_name -> woodhouse.api.v2.clients.SystemJoinResult
+	13, // 4: woodhouse.api.v2.clients.SystemScanWifiResponse.networks:type_name -> woodhouse.api.v2.clients.SystemWifiNetwork
+	20, // 5: woodhouse.api.v2.clients.SetClientFirewallRulesRequest.rules:type_name -> woodhouse.api.v2.clients.ClientFirewallRule
+	23, // 6: woodhouse.api.v2.clients.SetClientFirewallRulesResponse.refused:type_name -> woodhouse.api.v2.clients.RefusedFirewallRule
+	20, // 7: woodhouse.api.v2.clients.RefusedFirewallRule.rule:type_name -> woodhouse.api.v2.clients.ClientFirewallRule
+	28, // 8: woodhouse.api.v2.clients.GetUpdateWindowResponse.window:type_name -> woodhouse.api.v2.clients.UpdateWindow
+	28, // 9: woodhouse.api.v2.clients.SetUpdateWindowRequest.window:type_name -> woodhouse.api.v2.clients.UpdateWindow
+	30, // 10: woodhouse.api.v2.clients.SetUpdateWindowResponse.current:type_name -> woodhouse.api.v2.clients.GetUpdateWindowResponse
+	0,  // 11: woodhouse.api.v2.clients.GetUpdateStatusResponse.phase:type_name -> woodhouse.api.v2.clients.OsUpdatePhase
+	1,  // 12: woodhouse.api.v2.clients.SystemService.GetSystemInfo:input_type -> woodhouse.api.v2.clients.GetSystemInfoRequest
+	5,  // 13: woodhouse.api.v2.clients.SystemService.GetUpdateReports:input_type -> woodhouse.api.v2.clients.GetUpdateReportsRequest
+	8,  // 14: woodhouse.api.v2.clients.SystemService.GetWifiStatus:input_type -> woodhouse.api.v2.clients.GetWifiStatusRequest
+	11, // 15: woodhouse.api.v2.clients.SystemService.ScanWifi:input_type -> woodhouse.api.v2.clients.SystemScanWifiRequest
+	14, // 16: woodhouse.api.v2.clients.SystemService.JoinWifi:input_type -> woodhouse.api.v2.clients.SystemJoinWifiRequest
+	16, // 17: woodhouse.api.v2.clients.SystemService.SetSSH:input_type -> woodhouse.api.v2.clients.SetSSHRequest
+	18, // 18: woodhouse.api.v2.clients.SystemService.Reboot:input_type -> woodhouse.api.v2.clients.RebootRequest
+	24, // 19: woodhouse.api.v2.clients.SystemService.FactoryReset:input_type -> woodhouse.api.v2.clients.FactoryResetRequest
+	26, // 20: woodhouse.api.v2.clients.SystemService.SetRemoteSupport:input_type -> woodhouse.api.v2.clients.SetRemoteSupportRequest
+	33, // 21: woodhouse.api.v2.clients.SystemService.GetUpdateStatus:input_type -> woodhouse.api.v2.clients.GetUpdateStatusRequest
+	35, // 22: woodhouse.api.v2.clients.SystemService.CheckForUpdate:input_type -> woodhouse.api.v2.clients.CheckForUpdateRequest
+	37, // 23: woodhouse.api.v2.clients.SystemService.InstallUpdate:input_type -> woodhouse.api.v2.clients.InstallUpdateRequest
+	39, // 24: woodhouse.api.v2.clients.SystemService.SetUpdatePolicy:input_type -> woodhouse.api.v2.clients.SetUpdatePolicyRequest
+	29, // 25: woodhouse.api.v2.clients.SystemService.GetUpdateWindow:input_type -> woodhouse.api.v2.clients.GetUpdateWindowRequest
+	31, // 26: woodhouse.api.v2.clients.SystemService.SetUpdateWindow:input_type -> woodhouse.api.v2.clients.SetUpdateWindowRequest
+	2,  // 27: woodhouse.api.v2.clients.SystemService.GetSystemInfo:output_type -> woodhouse.api.v2.clients.GetSystemInfoResponse
+	6,  // 28: woodhouse.api.v2.clients.SystemService.GetUpdateReports:output_type -> woodhouse.api.v2.clients.GetUpdateReportsResponse
+	9,  // 29: woodhouse.api.v2.clients.SystemService.GetWifiStatus:output_type -> woodhouse.api.v2.clients.GetWifiStatusResponse
+	12, // 30: woodhouse.api.v2.clients.SystemService.ScanWifi:output_type -> woodhouse.api.v2.clients.SystemScanWifiResponse
+	15, // 31: woodhouse.api.v2.clients.SystemService.JoinWifi:output_type -> woodhouse.api.v2.clients.SystemJoinWifiResponse
+	17, // 32: woodhouse.api.v2.clients.SystemService.SetSSH:output_type -> woodhouse.api.v2.clients.SetSSHResponse
+	19, // 33: woodhouse.api.v2.clients.SystemService.Reboot:output_type -> woodhouse.api.v2.clients.RebootResponse
+	25, // 34: woodhouse.api.v2.clients.SystemService.FactoryReset:output_type -> woodhouse.api.v2.clients.FactoryResetResponse
+	27, // 35: woodhouse.api.v2.clients.SystemService.SetRemoteSupport:output_type -> woodhouse.api.v2.clients.SetRemoteSupportResponse
+	34, // 36: woodhouse.api.v2.clients.SystemService.GetUpdateStatus:output_type -> woodhouse.api.v2.clients.GetUpdateStatusResponse
+	36, // 37: woodhouse.api.v2.clients.SystemService.CheckForUpdate:output_type -> woodhouse.api.v2.clients.CheckForUpdateResponse
+	38, // 38: woodhouse.api.v2.clients.SystemService.InstallUpdate:output_type -> woodhouse.api.v2.clients.InstallUpdateResponse
+	40, // 39: woodhouse.api.v2.clients.SystemService.SetUpdatePolicy:output_type -> woodhouse.api.v2.clients.SetUpdatePolicyResponse
+	30, // 40: woodhouse.api.v2.clients.SystemService.GetUpdateWindow:output_type -> woodhouse.api.v2.clients.GetUpdateWindowResponse
+	32, // 41: woodhouse.api.v2.clients.SystemService.SetUpdateWindow:output_type -> woodhouse.api.v2.clients.SetUpdateWindowResponse
+	27, // [27:42] is the sub-list for method output_type
+	12, // [12:27] is the sub-list for method input_type
+	12, // [12:12] is the sub-list for extension type_name
+	12, // [12:12] is the sub-list for extension extendee
+	0,  // [0:12] is the sub-list for field type_name
 }
 
 func init() { file_clients_system_service_proto_init() }
@@ -1637,18 +2471,20 @@ func file_clients_system_service_proto_init() {
 	if File_clients_system_service_proto != nil {
 		return
 	}
+	file_clients_system_service_proto_msgTypes[38].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_clients_system_service_proto_rawDesc), len(file_clients_system_service_proto_rawDesc)),
-			NumEnums:      0,
-			NumMessages:   27,
+			NumEnums:      1,
+			NumMessages:   40,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
 		GoTypes:           file_clients_system_service_proto_goTypes,
 		DependencyIndexes: file_clients_system_service_proto_depIdxs,
+		EnumInfos:         file_clients_system_service_proto_enumTypes,
 		MessageInfos:      file_clients_system_service_proto_msgTypes,
 	}.Build()
 	File_clients_system_service_proto = out.File

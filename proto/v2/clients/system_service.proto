@@ -4,7 +4,8 @@ syntax = "proto3";
 // SSH, reboot and factory reset. Served by woodhouse-core to admins and
 // forwarded to the device agent (local.AgentService), which does the work.
 // On a woodhouse-core that is not running on woodhouse-os every call fails
-// with UNAVAILABLE.
+// with UNAVAILABLE, except GetUpdateWindow and SetUpdateWindow, which core
+// answers itself.
 package woodhouse.api.v2.clients;
 option go_package = "github.com/jimjibone/woodhouse-api/go/v2/clients;clientsapi";
 
@@ -28,6 +29,25 @@ service SystemService {
     // reach the device) on with an auth key, or off. Off logs the device out
     // of the tailnet, which revokes it.
     rpc SetRemoteSupport(SetRemoteSupportRequest) returns (SetRemoteSupportResponse) {};
+
+    // The OS updater's state. Cheap to poll; there is no stream because the
+    // device reboots in the middle of an update.
+    rpc GetUpdateStatus(GetUpdateStatusRequest) returns (GetUpdateStatusResponse) {};
+    // Look for a new OS version now. Returns once the check has started; the
+    // outcome is in GetUpdateStatus. With automatic updates on, a version
+    // that is found is also downloaded, but not installed.
+    rpc CheckForUpdate(CheckForUpdateRequest) returns (CheckForUpdateResponse) {};
+    // Download (if needed) and install the available OS version, then reboot
+    // into it, at any time and even with automatic updates off. Returns once
+    // started. FAILED_PRECONDITION if there is nothing to install, an
+    // install is already running, or a client is being updated.
+    rpc InstallUpdate(InstallUpdateRequest) returns (InstallUpdateResponse) {};
+    rpc SetUpdatePolicy(SetUpdatePolicyRequest) returns (SetUpdatePolicyResponse) {};
+    // The daily window in which automatic updates are installed: the OS
+    // first, then clients. Kept by core, so it also works (for clients) when
+    // core is not running on woodhouse-os.
+    rpc GetUpdateWindow(GetUpdateWindowRequest) returns (GetUpdateWindowResponse) {};
+    rpc SetUpdateWindow(SetUpdateWindowRequest) returns (SetUpdateWindowResponse) {};
 }
 
 message GetSystemInfoRequest {}
@@ -179,3 +199,92 @@ message SetRemoteSupportRequest {
 }
 
 message SetRemoteSupportResponse {}
+
+message UpdateWindow {
+    // Minutes after midnight, 0-1439. A window that ends before it starts
+    // runs over midnight. At least 60 minutes long.
+    uint32 start_minute = 1;
+    uint32 end_minute = 2;
+    // IANA name, e.g. "Europe/London". Empty means the host's time zone,
+    // which is UTC on woodhouse-os.
+    string time_zone = 3;
+}
+
+message GetUpdateWindowRequest {}
+
+message GetUpdateWindowResponse {
+    UpdateWindow window = 1;
+    // False while the window is the default, so a UI can suggest the
+    // viewer's time zone.
+    bool configured = 2;
+    // When the window is next open, in Unix milliseconds: now if it is open.
+    sint64 next_open_ms = 3;
+}
+
+message SetUpdateWindowRequest {
+    UpdateWindow window = 1;
+}
+
+message SetUpdateWindowResponse {
+    GetUpdateWindowResponse current = 1;
+}
+
+enum OsUpdatePhase {
+    OS_UPDATE_PHASE_IDLE = 0;
+    OS_UPDATE_PHASE_CHECKING = 1;
+    OS_UPDATE_PHASE_DOWNLOADING = 2;
+    OS_UPDATE_PHASE_INSTALLING = 3;
+    // Installed; the reboot into it has been requested.
+    OS_UPDATE_PHASE_REBOOTING = 4;
+    // Running the new version on trial: its health check has not passed yet.
+    OS_UPDATE_PHASE_TRIAL = 5;
+}
+
+message GetUpdateStatusRequest {}
+
+message GetUpdateStatusResponse {
+    string current_version = 1;
+    string channel = 2;
+    // Install new versions automatically, in the update window.
+    bool auto = 3;
+    // Development builds never update, by hand or automatically.
+    bool development_build = 4;
+    OsUpdatePhase phase = 5;
+    // Of the download or install in progress, 0-100.
+    uint32 progress_percent = 6;
+    // The version being downloaded, installed or tried, if any.
+    string target_version = 7;
+    // A newer version that is not installed yet, if any.
+    string available_version = 8;
+    // The available version is on the device, verified.
+    bool downloaded = 9;
+    // A version written to the other slot that is waiting for a reboot.
+    string installed_version = 10;
+    // Zero if never.
+    sint64 last_check_ms = 11;
+    // One line on the outcome of the last run.
+    string last_result = 12;
+    // Why the last run failed; empty if it did not.
+    string last_error = 13;
+    // When the available version will be installed automatically; zero if it
+    // will not be.
+    sint64 next_install_ms = 14;
+    // Client updates must wait: an OS update is being installed or tried, or
+    // is due in the current window.
+    bool hold_clients = 15;
+}
+
+message CheckForUpdateRequest {}
+
+message CheckForUpdateResponse {}
+
+message InstallUpdateRequest {}
+
+message InstallUpdateResponse {}
+
+message SetUpdatePolicyRequest {
+    // Unset fields are not changed.
+    optional bool auto = 1;
+}
+
+message SetUpdatePolicyResponse {}

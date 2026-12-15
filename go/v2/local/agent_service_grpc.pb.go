@@ -34,6 +34,11 @@ const (
 	AgentService_SetClientFirewallRules_FullMethodName = "/woodhouse.api.v2.local.AgentService/SetClientFirewallRules"
 	AgentService_FactoryReset_FullMethodName           = "/woodhouse.api.v2.local.AgentService/FactoryReset"
 	AgentService_SetRemoteSupport_FullMethodName       = "/woodhouse.api.v2.local.AgentService/SetRemoteSupport"
+	AgentService_GetUpdateStatus_FullMethodName        = "/woodhouse.api.v2.local.AgentService/GetUpdateStatus"
+	AgentService_CheckForUpdate_FullMethodName         = "/woodhouse.api.v2.local.AgentService/CheckForUpdate"
+	AgentService_InstallUpdate_FullMethodName          = "/woodhouse.api.v2.local.AgentService/InstallUpdate"
+	AgentService_SetUpdatePolicy_FullMethodName        = "/woodhouse.api.v2.local.AgentService/SetUpdatePolicy"
+	AgentService_SetUpdateWindow_FullMethodName        = "/woodhouse.api.v2.local.AgentService/SetUpdateWindow"
 )
 
 // AgentServiceClient is the client API for AgentService service.
@@ -53,6 +58,14 @@ type AgentServiceClient interface {
 	SetClientFirewallRules(ctx context.Context, in *clients.SetClientFirewallRulesRequest, opts ...grpc.CallOption) (*clients.SetClientFirewallRulesResponse, error)
 	FactoryReset(ctx context.Context, in *clients.FactoryResetRequest, opts ...grpc.CallOption) (*clients.FactoryResetResponse, error)
 	SetRemoteSupport(ctx context.Context, in *clients.SetRemoteSupportRequest, opts ...grpc.CallOption) (*clients.SetRemoteSupportResponse, error)
+	GetUpdateStatus(ctx context.Context, in *clients.GetUpdateStatusRequest, opts ...grpc.CallOption) (*clients.GetUpdateStatusResponse, error)
+	CheckForUpdate(ctx context.Context, in *clients.CheckForUpdateRequest, opts ...grpc.CallOption) (*clients.CheckForUpdateResponse, error)
+	InstallUpdate(ctx context.Context, in *clients.InstallUpdateRequest, opts ...grpc.CallOption) (*clients.InstallUpdateResponse, error)
+	SetUpdatePolicy(ctx context.Context, in *clients.SetUpdatePolicyRequest, opts ...grpc.CallOption) (*clients.SetUpdatePolicyResponse, error)
+	// Core's update window, sent when core starts and when it changes. The
+	// agent keeps it, so OS updates run in it even when core does not. The
+	// response is not filled in.
+	SetUpdateWindow(ctx context.Context, in *clients.SetUpdateWindowRequest, opts ...grpc.CallOption) (*clients.SetUpdateWindowResponse, error)
 }
 
 type agentServiceClient struct {
@@ -163,6 +176,56 @@ func (c *agentServiceClient) SetRemoteSupport(ctx context.Context, in *clients.S
 	return out, nil
 }
 
+func (c *agentServiceClient) GetUpdateStatus(ctx context.Context, in *clients.GetUpdateStatusRequest, opts ...grpc.CallOption) (*clients.GetUpdateStatusResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(clients.GetUpdateStatusResponse)
+	err := c.cc.Invoke(ctx, AgentService_GetUpdateStatus_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *agentServiceClient) CheckForUpdate(ctx context.Context, in *clients.CheckForUpdateRequest, opts ...grpc.CallOption) (*clients.CheckForUpdateResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(clients.CheckForUpdateResponse)
+	err := c.cc.Invoke(ctx, AgentService_CheckForUpdate_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *agentServiceClient) InstallUpdate(ctx context.Context, in *clients.InstallUpdateRequest, opts ...grpc.CallOption) (*clients.InstallUpdateResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(clients.InstallUpdateResponse)
+	err := c.cc.Invoke(ctx, AgentService_InstallUpdate_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *agentServiceClient) SetUpdatePolicy(ctx context.Context, in *clients.SetUpdatePolicyRequest, opts ...grpc.CallOption) (*clients.SetUpdatePolicyResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(clients.SetUpdatePolicyResponse)
+	err := c.cc.Invoke(ctx, AgentService_SetUpdatePolicy_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *agentServiceClient) SetUpdateWindow(ctx context.Context, in *clients.SetUpdateWindowRequest, opts ...grpc.CallOption) (*clients.SetUpdateWindowResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(clients.SetUpdateWindowResponse)
+	err := c.cc.Invoke(ctx, AgentService_SetUpdateWindow_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // AgentServiceServer is the server API for AgentService service.
 // All implementations must embed UnimplementedAgentServiceServer
 // for forward compatibility.
@@ -180,6 +243,14 @@ type AgentServiceServer interface {
 	SetClientFirewallRules(context.Context, *clients.SetClientFirewallRulesRequest) (*clients.SetClientFirewallRulesResponse, error)
 	FactoryReset(context.Context, *clients.FactoryResetRequest) (*clients.FactoryResetResponse, error)
 	SetRemoteSupport(context.Context, *clients.SetRemoteSupportRequest) (*clients.SetRemoteSupportResponse, error)
+	GetUpdateStatus(context.Context, *clients.GetUpdateStatusRequest) (*clients.GetUpdateStatusResponse, error)
+	CheckForUpdate(context.Context, *clients.CheckForUpdateRequest) (*clients.CheckForUpdateResponse, error)
+	InstallUpdate(context.Context, *clients.InstallUpdateRequest) (*clients.InstallUpdateResponse, error)
+	SetUpdatePolicy(context.Context, *clients.SetUpdatePolicyRequest) (*clients.SetUpdatePolicyResponse, error)
+	// Core's update window, sent when core starts and when it changes. The
+	// agent keeps it, so OS updates run in it even when core does not. The
+	// response is not filled in.
+	SetUpdateWindow(context.Context, *clients.SetUpdateWindowRequest) (*clients.SetUpdateWindowResponse, error)
 	mustEmbedUnimplementedAgentServiceServer()
 }
 
@@ -219,6 +290,21 @@ func (UnimplementedAgentServiceServer) FactoryReset(context.Context, *clients.Fa
 }
 func (UnimplementedAgentServiceServer) SetRemoteSupport(context.Context, *clients.SetRemoteSupportRequest) (*clients.SetRemoteSupportResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method SetRemoteSupport not implemented")
+}
+func (UnimplementedAgentServiceServer) GetUpdateStatus(context.Context, *clients.GetUpdateStatusRequest) (*clients.GetUpdateStatusResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetUpdateStatus not implemented")
+}
+func (UnimplementedAgentServiceServer) CheckForUpdate(context.Context, *clients.CheckForUpdateRequest) (*clients.CheckForUpdateResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CheckForUpdate not implemented")
+}
+func (UnimplementedAgentServiceServer) InstallUpdate(context.Context, *clients.InstallUpdateRequest) (*clients.InstallUpdateResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method InstallUpdate not implemented")
+}
+func (UnimplementedAgentServiceServer) SetUpdatePolicy(context.Context, *clients.SetUpdatePolicyRequest) (*clients.SetUpdatePolicyResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SetUpdatePolicy not implemented")
+}
+func (UnimplementedAgentServiceServer) SetUpdateWindow(context.Context, *clients.SetUpdateWindowRequest) (*clients.SetUpdateWindowResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SetUpdateWindow not implemented")
 }
 func (UnimplementedAgentServiceServer) mustEmbedUnimplementedAgentServiceServer() {}
 func (UnimplementedAgentServiceServer) testEmbeddedByValue()                      {}
@@ -421,6 +507,96 @@ func _AgentService_SetRemoteSupport_Handler(srv interface{}, ctx context.Context
 	return interceptor(ctx, in, info, handler)
 }
 
+func _AgentService_GetUpdateStatus_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(clients.GetUpdateStatusRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AgentServiceServer).GetUpdateStatus(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AgentService_GetUpdateStatus_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AgentServiceServer).GetUpdateStatus(ctx, req.(*clients.GetUpdateStatusRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AgentService_CheckForUpdate_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(clients.CheckForUpdateRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AgentServiceServer).CheckForUpdate(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AgentService_CheckForUpdate_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AgentServiceServer).CheckForUpdate(ctx, req.(*clients.CheckForUpdateRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AgentService_InstallUpdate_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(clients.InstallUpdateRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AgentServiceServer).InstallUpdate(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AgentService_InstallUpdate_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AgentServiceServer).InstallUpdate(ctx, req.(*clients.InstallUpdateRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AgentService_SetUpdatePolicy_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(clients.SetUpdatePolicyRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AgentServiceServer).SetUpdatePolicy(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AgentService_SetUpdatePolicy_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AgentServiceServer).SetUpdatePolicy(ctx, req.(*clients.SetUpdatePolicyRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AgentService_SetUpdateWindow_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(clients.SetUpdateWindowRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AgentServiceServer).SetUpdateWindow(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AgentService_SetUpdateWindow_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AgentServiceServer).SetUpdateWindow(ctx, req.(*clients.SetUpdateWindowRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // AgentService_ServiceDesc is the grpc.ServiceDesc for AgentService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -467,6 +643,26 @@ var AgentService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "SetRemoteSupport",
 			Handler:    _AgentService_SetRemoteSupport_Handler,
+		},
+		{
+			MethodName: "GetUpdateStatus",
+			Handler:    _AgentService_GetUpdateStatus_Handler,
+		},
+		{
+			MethodName: "CheckForUpdate",
+			Handler:    _AgentService_CheckForUpdate_Handler,
+		},
+		{
+			MethodName: "InstallUpdate",
+			Handler:    _AgentService_InstallUpdate_Handler,
+		},
+		{
+			MethodName: "SetUpdatePolicy",
+			Handler:    _AgentService_SetUpdatePolicy_Handler,
+		},
+		{
+			MethodName: "SetUpdateWindow",
+			Handler:    _AgentService_SetUpdateWindow_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

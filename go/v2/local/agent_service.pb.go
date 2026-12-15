@@ -29,7 +29,7 @@ var File_local_agent_service_proto protoreflect.FileDescriptor
 
 const file_local_agent_service_proto_rawDesc = "" +
 	"\n" +
-	"\x19local/agent_service.proto\x12\x16woodhouse.api.v2.local\x1a\x1cclients/system_service.proto2\x91\t\n" +
+	"\x19local/agent_service.proto\x12\x16woodhouse.api.v2.local\x1a\x1cclients/system_service.proto2\xea\r\n" +
 	"\fAgentService\x12r\n" +
 	"\rGetSystemInfo\x12..woodhouse.api.v2.clients.GetSystemInfoRequest\x1a/.woodhouse.api.v2.clients.GetSystemInfoResponse\"\x00\x12{\n" +
 	"\x10GetUpdateReports\x121.woodhouse.api.v2.clients.GetUpdateReportsRequest\x1a2.woodhouse.api.v2.clients.GetUpdateReportsResponse\"\x00\x12r\n" +
@@ -40,7 +40,12 @@ const file_local_agent_service_proto_rawDesc = "" +
 	"\x06Reboot\x12'.woodhouse.api.v2.clients.RebootRequest\x1a(.woodhouse.api.v2.clients.RebootResponse\"\x00\x12\x8d\x01\n" +
 	"\x16SetClientFirewallRules\x127.woodhouse.api.v2.clients.SetClientFirewallRulesRequest\x1a8.woodhouse.api.v2.clients.SetClientFirewallRulesResponse\"\x00\x12o\n" +
 	"\fFactoryReset\x12-.woodhouse.api.v2.clients.FactoryResetRequest\x1a..woodhouse.api.v2.clients.FactoryResetResponse\"\x00\x12{\n" +
-	"\x10SetRemoteSupport\x121.woodhouse.api.v2.clients.SetRemoteSupportRequest\x1a2.woodhouse.api.v2.clients.SetRemoteSupportResponse\"\x00B9Z7github.com/jimjibone/woodhouse-api/go/v2/local;localapib\x06proto3"
+	"\x10SetRemoteSupport\x121.woodhouse.api.v2.clients.SetRemoteSupportRequest\x1a2.woodhouse.api.v2.clients.SetRemoteSupportResponse\"\x00\x12x\n" +
+	"\x0fGetUpdateStatus\x120.woodhouse.api.v2.clients.GetUpdateStatusRequest\x1a1.woodhouse.api.v2.clients.GetUpdateStatusResponse\"\x00\x12u\n" +
+	"\x0eCheckForUpdate\x12/.woodhouse.api.v2.clients.CheckForUpdateRequest\x1a0.woodhouse.api.v2.clients.CheckForUpdateResponse\"\x00\x12r\n" +
+	"\rInstallUpdate\x12..woodhouse.api.v2.clients.InstallUpdateRequest\x1a/.woodhouse.api.v2.clients.InstallUpdateResponse\"\x00\x12x\n" +
+	"\x0fSetUpdatePolicy\x120.woodhouse.api.v2.clients.SetUpdatePolicyRequest\x1a1.woodhouse.api.v2.clients.SetUpdatePolicyResponse\"\x00\x12x\n" +
+	"\x0fSetUpdateWindow\x120.woodhouse.api.v2.clients.SetUpdateWindowRequest\x1a1.woodhouse.api.v2.clients.SetUpdateWindowResponse\"\x00B9Z7github.com/jimjibone/woodhouse-api/go/v2/local;localapib\x06proto3"
 
 var file_local_agent_service_proto_goTypes = []any{
 	(*clients.GetSystemInfoRequest)(nil),           // 0: woodhouse.api.v2.clients.GetSystemInfoRequest
@@ -53,16 +58,26 @@ var file_local_agent_service_proto_goTypes = []any{
 	(*clients.SetClientFirewallRulesRequest)(nil),  // 7: woodhouse.api.v2.clients.SetClientFirewallRulesRequest
 	(*clients.FactoryResetRequest)(nil),            // 8: woodhouse.api.v2.clients.FactoryResetRequest
 	(*clients.SetRemoteSupportRequest)(nil),        // 9: woodhouse.api.v2.clients.SetRemoteSupportRequest
-	(*clients.GetSystemInfoResponse)(nil),          // 10: woodhouse.api.v2.clients.GetSystemInfoResponse
-	(*clients.GetUpdateReportsResponse)(nil),       // 11: woodhouse.api.v2.clients.GetUpdateReportsResponse
-	(*clients.GetWifiStatusResponse)(nil),          // 12: woodhouse.api.v2.clients.GetWifiStatusResponse
-	(*clients.SystemScanWifiResponse)(nil),         // 13: woodhouse.api.v2.clients.SystemScanWifiResponse
-	(*clients.SystemJoinWifiResponse)(nil),         // 14: woodhouse.api.v2.clients.SystemJoinWifiResponse
-	(*clients.SetSSHResponse)(nil),                 // 15: woodhouse.api.v2.clients.SetSSHResponse
-	(*clients.RebootResponse)(nil),                 // 16: woodhouse.api.v2.clients.RebootResponse
-	(*clients.SetClientFirewallRulesResponse)(nil), // 17: woodhouse.api.v2.clients.SetClientFirewallRulesResponse
-	(*clients.FactoryResetResponse)(nil),           // 18: woodhouse.api.v2.clients.FactoryResetResponse
-	(*clients.SetRemoteSupportResponse)(nil),       // 19: woodhouse.api.v2.clients.SetRemoteSupportResponse
+	(*clients.GetUpdateStatusRequest)(nil),         // 10: woodhouse.api.v2.clients.GetUpdateStatusRequest
+	(*clients.CheckForUpdateRequest)(nil),          // 11: woodhouse.api.v2.clients.CheckForUpdateRequest
+	(*clients.InstallUpdateRequest)(nil),           // 12: woodhouse.api.v2.clients.InstallUpdateRequest
+	(*clients.SetUpdatePolicyRequest)(nil),         // 13: woodhouse.api.v2.clients.SetUpdatePolicyRequest
+	(*clients.SetUpdateWindowRequest)(nil),         // 14: woodhouse.api.v2.clients.SetUpdateWindowRequest
+	(*clients.GetSystemInfoResponse)(nil),          // 15: woodhouse.api.v2.clients.GetSystemInfoResponse
+	(*clients.GetUpdateReportsResponse)(nil),       // 16: woodhouse.api.v2.clients.GetUpdateReportsResponse
+	(*clients.GetWifiStatusResponse)(nil),          // 17: woodhouse.api.v2.clients.GetWifiStatusResponse
+	(*clients.SystemScanWifiResponse)(nil),         // 18: woodhouse.api.v2.clients.SystemScanWifiResponse
+	(*clients.SystemJoinWifiResponse)(nil),         // 19: woodhouse.api.v2.clients.SystemJoinWifiResponse
+	(*clients.SetSSHResponse)(nil),                 // 20: woodhouse.api.v2.clients.SetSSHResponse
+	(*clients.RebootResponse)(nil),                 // 21: woodhouse.api.v2.clients.RebootResponse
+	(*clients.SetClientFirewallRulesResponse)(nil), // 22: woodhouse.api.v2.clients.SetClientFirewallRulesResponse
+	(*clients.FactoryResetResponse)(nil),           // 23: woodhouse.api.v2.clients.FactoryResetResponse
+	(*clients.SetRemoteSupportResponse)(nil),       // 24: woodhouse.api.v2.clients.SetRemoteSupportResponse
+	(*clients.GetUpdateStatusResponse)(nil),        // 25: woodhouse.api.v2.clients.GetUpdateStatusResponse
+	(*clients.CheckForUpdateResponse)(nil),         // 26: woodhouse.api.v2.clients.CheckForUpdateResponse
+	(*clients.InstallUpdateResponse)(nil),          // 27: woodhouse.api.v2.clients.InstallUpdateResponse
+	(*clients.SetUpdatePolicyResponse)(nil),        // 28: woodhouse.api.v2.clients.SetUpdatePolicyResponse
+	(*clients.SetUpdateWindowResponse)(nil),        // 29: woodhouse.api.v2.clients.SetUpdateWindowResponse
 }
 var file_local_agent_service_proto_depIdxs = []int32{
 	0,  // 0: woodhouse.api.v2.local.AgentService.GetSystemInfo:input_type -> woodhouse.api.v2.clients.GetSystemInfoRequest
@@ -75,18 +90,28 @@ var file_local_agent_service_proto_depIdxs = []int32{
 	7,  // 7: woodhouse.api.v2.local.AgentService.SetClientFirewallRules:input_type -> woodhouse.api.v2.clients.SetClientFirewallRulesRequest
 	8,  // 8: woodhouse.api.v2.local.AgentService.FactoryReset:input_type -> woodhouse.api.v2.clients.FactoryResetRequest
 	9,  // 9: woodhouse.api.v2.local.AgentService.SetRemoteSupport:input_type -> woodhouse.api.v2.clients.SetRemoteSupportRequest
-	10, // 10: woodhouse.api.v2.local.AgentService.GetSystemInfo:output_type -> woodhouse.api.v2.clients.GetSystemInfoResponse
-	11, // 11: woodhouse.api.v2.local.AgentService.GetUpdateReports:output_type -> woodhouse.api.v2.clients.GetUpdateReportsResponse
-	12, // 12: woodhouse.api.v2.local.AgentService.GetWifiStatus:output_type -> woodhouse.api.v2.clients.GetWifiStatusResponse
-	13, // 13: woodhouse.api.v2.local.AgentService.ScanWifi:output_type -> woodhouse.api.v2.clients.SystemScanWifiResponse
-	14, // 14: woodhouse.api.v2.local.AgentService.JoinWifi:output_type -> woodhouse.api.v2.clients.SystemJoinWifiResponse
-	15, // 15: woodhouse.api.v2.local.AgentService.SetSSH:output_type -> woodhouse.api.v2.clients.SetSSHResponse
-	16, // 16: woodhouse.api.v2.local.AgentService.Reboot:output_type -> woodhouse.api.v2.clients.RebootResponse
-	17, // 17: woodhouse.api.v2.local.AgentService.SetClientFirewallRules:output_type -> woodhouse.api.v2.clients.SetClientFirewallRulesResponse
-	18, // 18: woodhouse.api.v2.local.AgentService.FactoryReset:output_type -> woodhouse.api.v2.clients.FactoryResetResponse
-	19, // 19: woodhouse.api.v2.local.AgentService.SetRemoteSupport:output_type -> woodhouse.api.v2.clients.SetRemoteSupportResponse
-	10, // [10:20] is the sub-list for method output_type
-	0,  // [0:10] is the sub-list for method input_type
+	10, // 10: woodhouse.api.v2.local.AgentService.GetUpdateStatus:input_type -> woodhouse.api.v2.clients.GetUpdateStatusRequest
+	11, // 11: woodhouse.api.v2.local.AgentService.CheckForUpdate:input_type -> woodhouse.api.v2.clients.CheckForUpdateRequest
+	12, // 12: woodhouse.api.v2.local.AgentService.InstallUpdate:input_type -> woodhouse.api.v2.clients.InstallUpdateRequest
+	13, // 13: woodhouse.api.v2.local.AgentService.SetUpdatePolicy:input_type -> woodhouse.api.v2.clients.SetUpdatePolicyRequest
+	14, // 14: woodhouse.api.v2.local.AgentService.SetUpdateWindow:input_type -> woodhouse.api.v2.clients.SetUpdateWindowRequest
+	15, // 15: woodhouse.api.v2.local.AgentService.GetSystemInfo:output_type -> woodhouse.api.v2.clients.GetSystemInfoResponse
+	16, // 16: woodhouse.api.v2.local.AgentService.GetUpdateReports:output_type -> woodhouse.api.v2.clients.GetUpdateReportsResponse
+	17, // 17: woodhouse.api.v2.local.AgentService.GetWifiStatus:output_type -> woodhouse.api.v2.clients.GetWifiStatusResponse
+	18, // 18: woodhouse.api.v2.local.AgentService.ScanWifi:output_type -> woodhouse.api.v2.clients.SystemScanWifiResponse
+	19, // 19: woodhouse.api.v2.local.AgentService.JoinWifi:output_type -> woodhouse.api.v2.clients.SystemJoinWifiResponse
+	20, // 20: woodhouse.api.v2.local.AgentService.SetSSH:output_type -> woodhouse.api.v2.clients.SetSSHResponse
+	21, // 21: woodhouse.api.v2.local.AgentService.Reboot:output_type -> woodhouse.api.v2.clients.RebootResponse
+	22, // 22: woodhouse.api.v2.local.AgentService.SetClientFirewallRules:output_type -> woodhouse.api.v2.clients.SetClientFirewallRulesResponse
+	23, // 23: woodhouse.api.v2.local.AgentService.FactoryReset:output_type -> woodhouse.api.v2.clients.FactoryResetResponse
+	24, // 24: woodhouse.api.v2.local.AgentService.SetRemoteSupport:output_type -> woodhouse.api.v2.clients.SetRemoteSupportResponse
+	25, // 25: woodhouse.api.v2.local.AgentService.GetUpdateStatus:output_type -> woodhouse.api.v2.clients.GetUpdateStatusResponse
+	26, // 26: woodhouse.api.v2.local.AgentService.CheckForUpdate:output_type -> woodhouse.api.v2.clients.CheckForUpdateResponse
+	27, // 27: woodhouse.api.v2.local.AgentService.InstallUpdate:output_type -> woodhouse.api.v2.clients.InstallUpdateResponse
+	28, // 28: woodhouse.api.v2.local.AgentService.SetUpdatePolicy:output_type -> woodhouse.api.v2.clients.SetUpdatePolicyResponse
+	29, // 29: woodhouse.api.v2.local.AgentService.SetUpdateWindow:output_type -> woodhouse.api.v2.clients.SetUpdateWindowResponse
+	15, // [15:30] is the sub-list for method output_type
+	0,  // [0:15] is the sub-list for method input_type
 	0,  // [0:0] is the sub-list for extension type_name
 	0,  // [0:0] is the sub-list for extension extendee
 	0,  // [0:0] is the sub-list for field type_name

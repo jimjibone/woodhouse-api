@@ -22,4 +22,12 @@ service AgentService {
     rpc SetClientFirewallRules(woodhouse.api.v2.clients.SetClientFirewallRulesRequest) returns (woodhouse.api.v2.clients.SetClientFirewallRulesResponse) {};
     rpc FactoryReset(woodhouse.api.v2.clients.FactoryResetRequest) returns (woodhouse.api.v2.clients.FactoryResetResponse) {};
     rpc SetRemoteSupport(woodhouse.api.v2.clients.SetRemoteSupportRequest) returns (woodhouse.api.v2.clients.SetRemoteSupportResponse) {};
+    rpc GetUpdateStatus(woodhouse.api.v2.clients.GetUpdateStatusRequest) returns (woodhouse.api.v2.clients.GetUpdateStatusResponse) {};
+    rpc CheckForUpdate(woodhouse.api.v2.clients.CheckForUpdateRequest) returns (woodhouse.api.v2.clients.CheckForUpdateResponse) {};
+    rpc InstallUpdate(woodhouse.api.v2.clients.InstallUpdateRequest) returns (woodhouse.api.v2.clients.InstallUpdateResponse) {};
+    rpc SetUpdatePolicy(woodhouse.api.v2.clients.SetUpdatePolicyRequest) returns (woodhouse.api.v2.clients.SetUpdatePolicyResponse) {};
+    // Core's update window, sent when core starts and when it changes. The
+    // agent keeps it, so OS updates run in it even when core does not. The
+    // response is not filled in.
+    rpc SetUpdateWindow(woodhouse.api.v2.clients.SetUpdateWindowRequest) returns (woodhouse.api.v2.clients.SetUpdateWindowResponse) {};
 }

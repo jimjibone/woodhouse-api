@@ -8,7 +8,8 @@
 // SSH, reboot and factory reset. Served by woodhouse-core to admins and
 // forwarded to the device agent (local.AgentService), which does the work.
 // On a woodhouse-core that is not running on woodhouse-os every call fails
-// with UNAVAILABLE.
+// with UNAVAILABLE, except GetUpdateWindow and SetUpdateWindow, which core
+// answers itself.
 
 package clientsapi
 
@@ -34,6 +35,12 @@ const (
 	SystemService_Reboot_FullMethodName           = "/woodhouse.api.v2.clients.SystemService/Reboot"
 	SystemService_FactoryReset_FullMethodName     = "/woodhouse.api.v2.clients.SystemService/FactoryReset"
 	SystemService_SetRemoteSupport_FullMethodName = "/woodhouse.api.v2.clients.SystemService/SetRemoteSupport"
+	SystemService_GetUpdateStatus_FullMethodName  = "/woodhouse.api.v2.clients.SystemService/GetUpdateStatus"
+	SystemService_CheckForUpdate_FullMethodName   = "/woodhouse.api.v2.clients.SystemService/CheckForUpdate"
+	SystemService_InstallUpdate_FullMethodName    = "/woodhouse.api.v2.clients.SystemService/InstallUpdate"
+	SystemService_SetUpdatePolicy_FullMethodName  = "/woodhouse.api.v2.clients.SystemService/SetUpdatePolicy"
+	SystemService_GetUpdateWindow_FullMethodName  = "/woodhouse.api.v2.clients.SystemService/GetUpdateWindow"
+	SystemService_SetUpdateWindow_FullMethodName  = "/woodhouse.api.v2.clients.SystemService/SetUpdateWindow"
 )
 
 // SystemServiceClient is the client API for SystemService service.
@@ -59,6 +66,24 @@ type SystemServiceClient interface {
 	// reach the device) on with an auth key, or off. Off logs the device out
 	// of the tailnet, which revokes it.
 	SetRemoteSupport(ctx context.Context, in *SetRemoteSupportRequest, opts ...grpc.CallOption) (*SetRemoteSupportResponse, error)
+	// The OS updater's state. Cheap to poll; there is no stream because the
+	// device reboots in the middle of an update.
+	GetUpdateStatus(ctx context.Context, in *GetUpdateStatusRequest, opts ...grpc.CallOption) (*GetUpdateStatusResponse, error)
+	// Look for a new OS version now. Returns once the check has started; the
+	// outcome is in GetUpdateStatus. With automatic updates on, a version
+	// that is found is also downloaded, but not installed.
+	CheckForUpdate(ctx context.Context, in *CheckForUpdateRequest, opts ...grpc.CallOption) (*CheckForUpdateResponse, error)
+	// Download (if needed) and install the available OS version, then reboot
+	// into it, at any time and even with automatic updates off. Returns once
+	// started. FAILED_PRECONDITION if there is nothing to install, an
+	// install is already running, or a client is being updated.
+	InstallUpdate(ctx context.Context, in *InstallUpdateRequest, opts ...grpc.CallOption) (*InstallUpdateResponse, error)
+	SetUpdatePolicy(ctx context.Context, in *SetUpdatePolicyRequest, opts ...grpc.CallOption) (*SetUpdatePolicyResponse, error)
+	// The daily window in which automatic updates are installed: the OS
+	// first, then clients. Kept by core, so it also works (for clients) when
+	// core is not running on woodhouse-os.
+	GetUpdateWindow(ctx context.Context, in *GetUpdateWindowRequest, opts ...grpc.CallOption) (*GetUpdateWindowResponse, error)
+	SetUpdateWindow(ctx context.Context, in *SetUpdateWindowRequest, opts ...grpc.CallOption) (*SetUpdateWindowResponse, error)
 }
 
 type systemServiceClient struct {
@@ -159,6 +184,66 @@ func (c *systemServiceClient) SetRemoteSupport(ctx context.Context, in *SetRemot
 	return out, nil
 }
 
+func (c *systemServiceClient) GetUpdateStatus(ctx context.Context, in *GetUpdateStatusRequest, opts ...grpc.CallOption) (*GetUpdateStatusResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetUpdateStatusResponse)
+	err := c.cc.Invoke(ctx, SystemService_GetUpdateStatus_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *systemServiceClient) CheckForUpdate(ctx context.Context, in *CheckForUpdateRequest, opts ...grpc.CallOption) (*CheckForUpdateResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CheckForUpdateResponse)
+	err := c.cc.Invoke(ctx, SystemService_CheckForUpdate_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *systemServiceClient) InstallUpdate(ctx context.Context, in *InstallUpdateRequest, opts ...grpc.CallOption) (*InstallUpdateResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(InstallUpdateResponse)
+	err := c.cc.Invoke(ctx, SystemService_InstallUpdate_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *systemServiceClient) SetUpdatePolicy(ctx context.Context, in *SetUpdatePolicyRequest, opts ...grpc.CallOption) (*SetUpdatePolicyResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SetUpdatePolicyResponse)
+	err := c.cc.Invoke(ctx, SystemService_SetUpdatePolicy_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *systemServiceClient) GetUpdateWindow(ctx context.Context, in *GetUpdateWindowRequest, opts ...grpc.CallOption) (*GetUpdateWindowResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetUpdateWindowResponse)
+	err := c.cc.Invoke(ctx, SystemService_GetUpdateWindow_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *systemServiceClient) SetUpdateWindow(ctx context.Context, in *SetUpdateWindowRequest, opts ...grpc.CallOption) (*SetUpdateWindowResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SetUpdateWindowResponse)
+	err := c.cc.Invoke(ctx, SystemService_SetUpdateWindow_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // SystemServiceServer is the server API for SystemService service.
 // All implementations must embed UnimplementedSystemServiceServer
 // for forward compatibility.
@@ -182,6 +267,24 @@ type SystemServiceServer interface {
 	// reach the device) on with an auth key, or off. Off logs the device out
 	// of the tailnet, which revokes it.
 	SetRemoteSupport(context.Context, *SetRemoteSupportRequest) (*SetRemoteSupportResponse, error)
+	// The OS updater's state. Cheap to poll; there is no stream because the
+	// device reboots in the middle of an update.
+	GetUpdateStatus(context.Context, *GetUpdateStatusRequest) (*GetUpdateStatusResponse, error)
+	// Look for a new OS version now. Returns once the check has started; the
+	// outcome is in GetUpdateStatus. With automatic updates on, a version
+	// that is found is also downloaded, but not installed.
+	CheckForUpdate(context.Context, *CheckForUpdateRequest) (*CheckForUpdateResponse, error)
+	// Download (if needed) and install the available OS version, then reboot
+	// into it, at any time and even with automatic updates off. Returns once
+	// started. FAILED_PRECONDITION if there is nothing to install, an
+	// install is already running, or a client is being updated.
+	InstallUpdate(context.Context, *InstallUpdateRequest) (*InstallUpdateResponse, error)
+	SetUpdatePolicy(context.Context, *SetUpdatePolicyRequest) (*SetUpdatePolicyResponse, error)
+	// The daily window in which automatic updates are installed: the OS
+	// first, then clients. Kept by core, so it also works (for clients) when
+	// core is not running on woodhouse-os.
+	GetUpdateWindow(context.Context, *GetUpdateWindowRequest) (*GetUpdateWindowResponse, error)
+	SetUpdateWindow(context.Context, *SetUpdateWindowRequest) (*SetUpdateWindowResponse, error)
 	mustEmbedUnimplementedSystemServiceServer()
 }
 
@@ -218,6 +321,24 @@ func (UnimplementedSystemServiceServer) FactoryReset(context.Context, *FactoryRe
 }
 func (UnimplementedSystemServiceServer) SetRemoteSupport(context.Context, *SetRemoteSupportRequest) (*SetRemoteSupportResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method SetRemoteSupport not implemented")
+}
+func (UnimplementedSystemServiceServer) GetUpdateStatus(context.Context, *GetUpdateStatusRequest) (*GetUpdateStatusResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetUpdateStatus not implemented")
+}
+func (UnimplementedSystemServiceServer) CheckForUpdate(context.Context, *CheckForUpdateRequest) (*CheckForUpdateResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CheckForUpdate not implemented")
+}
+func (UnimplementedSystemServiceServer) InstallUpdate(context.Context, *InstallUpdateRequest) (*InstallUpdateResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method InstallUpdate not implemented")
+}
+func (UnimplementedSystemServiceServer) SetUpdatePolicy(context.Context, *SetUpdatePolicyRequest) (*SetUpdatePolicyResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SetUpdatePolicy not implemented")
+}
+func (UnimplementedSystemServiceServer) GetUpdateWindow(context.Context, *GetUpdateWindowRequest) (*GetUpdateWindowResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetUpdateWindow not implemented")
+}
+func (UnimplementedSystemServiceServer) SetUpdateWindow(context.Context, *SetUpdateWindowRequest) (*SetUpdateWindowResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SetUpdateWindow not implemented")
 }
 func (UnimplementedSystemServiceServer) mustEmbedUnimplementedSystemServiceServer() {}
 func (UnimplementedSystemServiceServer) testEmbeddedByValue()                       {}
@@ -402,6 +523,114 @@ func _SystemService_SetRemoteSupport_Handler(srv interface{}, ctx context.Contex
 	return interceptor(ctx, in, info, handler)
 }
 
+func _SystemService_GetUpdateStatus_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetUpdateStatusRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SystemServiceServer).GetUpdateStatus(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SystemService_GetUpdateStatus_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SystemServiceServer).GetUpdateStatus(ctx, req.(*GetUpdateStatusRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SystemService_CheckForUpdate_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CheckForUpdateRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SystemServiceServer).CheckForUpdate(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SystemService_CheckForUpdate_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SystemServiceServer).CheckForUpdate(ctx, req.(*CheckForUpdateRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SystemService_InstallUpdate_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(InstallUpdateRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SystemServiceServer).InstallUpdate(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SystemService_InstallUpdate_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SystemServiceServer).InstallUpdate(ctx, req.(*InstallUpdateRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SystemService_SetUpdatePolicy_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SetUpdatePolicyRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SystemServiceServer).SetUpdatePolicy(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SystemService_SetUpdatePolicy_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SystemServiceServer).SetUpdatePolicy(ctx, req.(*SetUpdatePolicyRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SystemService_GetUpdateWindow_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetUpdateWindowRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SystemServiceServer).GetUpdateWindow(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SystemService_GetUpdateWindow_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SystemServiceServer).GetUpdateWindow(ctx, req.(*GetUpdateWindowRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SystemService_SetUpdateWindow_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SetUpdateWindowRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SystemServiceServer).SetUpdateWindow(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SystemService_SetUpdateWindow_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SystemServiceServer).SetUpdateWindow(ctx, req.(*SetUpdateWindowRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // SystemService_ServiceDesc is the grpc.ServiceDesc for SystemService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -444,6 +673,30 @@ var SystemService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "SetRemoteSupport",
 			Handler:    _SystemService_SetRemoteSupport_Handler,
+		},
+		{
+			MethodName: "GetUpdateStatus",
+			Handler:    _SystemService_GetUpdateStatus_Handler,
+		},
+		{
+			MethodName: "CheckForUpdate",
+			Handler:    _SystemService_CheckForUpdate_Handler,
+		},
+		{
+			MethodName: "InstallUpdate",
+			Handler:    _SystemService_InstallUpdate_Handler,
+		},
+		{
+			MethodName: "SetUpdatePolicy",
+			Handler:    _SystemService_SetUpdatePolicy_Handler,
+		},
+		{
+			MethodName: "GetUpdateWindow",
+			Handler:    _SystemService_GetUpdateWindow_Handler,
+		},
+		{
+			MethodName: "SetUpdateWindow",
+			Handler:    _SystemService_SetUpdateWindow_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
