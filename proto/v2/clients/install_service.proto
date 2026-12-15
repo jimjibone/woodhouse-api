@@ -51,6 +51,29 @@ service ClientInstallService {
     // intermediate one.
     rpc WatchInstalled(WatchInstalledRequest) returns (stream WatchInstalledResponse);
 
+    // Update an installed client in place to a newer catalogue version. The
+    // call returns once the update has been accepted and recorded; the work
+    // (pulling the image, snapshotting /data, recreating the container and
+    // the health check) carries on in core and is reported through
+    // InstalledClient.update, as Install reports a pull. The old container
+    // keeps running until the new image has been pulled. Updates that need
+    // approval are refused with FAILED_PRECONDITION unless accept_permissions
+    // is set.
+    rpc Update(UpdateRequest) returns (UpdateResponse);
+
+    // Roll an installed client back to the version it ran before its last
+    // update, restoring the config, granted permissions and the data
+    // snapshot taken at that update. State the client changed since the
+    // update is lost. Needs a previous version (InstalledClient.update
+    // can_rollback).
+    rpc Rollback(RollbackRequest) returns (RollbackResponse);
+
+    // Turn automatic updates of a client on or off.
+    rpc SetAutoUpdate(SetAutoUpdateRequest) returns (SetAutoUpdateResponse);
+
+    // Hide an offered version. A newer version is offered again.
+    rpc DismissUpdate(DismissUpdateRequest) returns (DismissUpdateResponse);
+
     // Stream the log output of an installed client's container.
     rpc StreamLogs(StreamLogsRequest) returns (stream LogLine);
 
@@ -305,6 +328,171 @@ message InstalledClient {
     // The woodhouse client id the client runs as; client_id unless the
     // install set another.
     string woodhouse_client_id = 13;
+
+    // Update status; always set.
+    ClientUpdate update = 14;
+}
+
+enum UpdateState {
+    UPDATE_STATE_UNSPECIFIED = 0;
+    // Nothing to offer: up to date, the newer versions are not compatible or
+    // revoked, or the offered version was dismissed.
+    UPDATE_STATE_NONE = 1;
+    // A newer version is available and needs no approval, but automatic
+    // updates are off for this client. Update applies it.
+    UPDATE_STATE_AVAILABLE = 2;
+    // A newer version needs no approval and will be applied in the update
+    // window (next_window_ms), or at once if the installed version is
+    // revoked.
+    UPDATE_STATE_SCHEDULED = 3;
+    // A newer version needs an admin to approve it; see approval_reasons.
+    // Update with accept_permissions applies it.
+    UPDATE_STATE_NEEDS_APPROVAL = 4;
+    // A newer version exists but cannot be installed; see blocked_reason.
+    UPDATE_STATE_BLOCKED = 5;
+    // An update or a rollback is in progress; see phase.
+    UPDATE_STATE_UPDATING = 6;
+    // The newest offered version failed its health check and the client was
+    // rolled back. It is not retried automatically; Update retries it.
+    UPDATE_STATE_ROLLED_BACK = 7;
+    // The last update or rollback failed in a way that needs attention; see
+    // last_error.
+    UPDATE_STATE_FAILED = 8;
+}
+
+enum UpdatePhase {
+    UPDATE_PHASE_UNSPECIFIED = 0;
+    UPDATE_PHASE_PULLING     = 1; // The old container is still running.
+    UPDATE_PHASE_STOPPING    = 2;
+    UPDATE_PHASE_SNAPSHOT    = 3; // Copying /data aside.
+    UPDATE_PHASE_STARTING    = 4; // Recreating on the new image.
+    UPDATE_PHASE_HEALTH_CHECK = 5;
+    UPDATE_PHASE_ROLLING_BACK = 6;
+}
+
+// ClientUpdate is the update status of an installed client.
+message ClientUpdate {
+    UpdateState state = 1;
+
+    // The version Update would install: the newest compatible, not revoked
+    // version newer than the installed one. Empty when state is NONE.
+    string available_version = 2;
+    string available_image   = 3;
+
+    // The permissions of the available version, for showing the increase.
+    ClientPermissions available_permissions = 4;
+
+    // Human readable ways the available version asks for more than the
+    // installed one (a wider network, new devices, new ports).
+    repeated string permission_increase = 5;
+
+    // Everything that makes state NEEDS_APPROVAL: the permission increase,
+    // new device permissions, a config that no longer fits the new schema,
+    // or no data snapshot being possible.
+    repeated string approval_reasons = 6;
+
+    // Update must be given device_paths for the available version's devices.
+    bool needs_device_paths = 7;
+
+    // The current config does not validate against the available version's
+    // config schema; Update must be given a new config_json. Details in
+    // config_error.
+    bool   needs_config = 8;
+    string config_error = 9;
+
+    // The available version's config schema, to render a form for
+    // needs_config.
+    string available_config_schema_json = 10;
+
+    // Why the update is blocked (state BLOCKED), e.g. a port another client
+    // holds.
+    string blocked_reason = 11;
+
+    // The installed image has been revoked in the catalogue.
+    bool installed_revoked = 12;
+
+    // The installed client updates itself in the update window.
+    bool auto_update = 13;
+
+    // The version hidden by DismissUpdate, if any.
+    string dismissed_version = 14;
+
+    // Set while state is UPDATING.
+    UpdatePhase  phase = 15;
+    string       target_version = 16;
+    PullProgress pull  = 17; // Set while phase is PULLING.
+
+    // The last failure: an update that could not be applied, or why the
+    // last one was rolled back. Cleared by the next update.
+    string last_error = 18;
+    // The version that was rolled back, if any.
+    string failed_version = 19;
+
+    // The version the client ran before its last update; empty if there is
+    // nothing to roll back to.
+    string previous_version = 20;
+    // When the data snapshot of that version was taken; zero if there is
+    // none.
+    sint64 snapshot_at_ms = 21;
+    // Rollback is possible now.
+    bool can_rollback = 22;
+
+    // When the next update window opens (or, within one, now); zero if no
+    // update is scheduled.
+    sint64 next_window_ms = 23;
+}
+
+message UpdateRequest {
+    string client_id = 1;
+
+    // Empty means the newest offered version (ClientUpdate.available_version).
+    string version = 2;
+
+    // Must be true if the update needs approval (see ClientUpdate), i.e. the
+    // caller confirms it showed the permission increase. Ignored otherwise.
+    bool accept_permissions = 3;
+
+    // Host device paths for the new version's device permissions, in
+    // manifest order. Required if needs_device_paths; otherwise empty keeps
+    // the current ones.
+    repeated string device_paths = 4;
+
+    // An object matching the new version's config schema. Required if
+    // needs_config; otherwise empty keeps the current config.
+    string config_json = 5;
+}
+
+message UpdateResponse {
+    InstalledClient client = 1;
+}
+
+message RollbackRequest {
+    string client_id = 1;
+}
+
+message RollbackResponse {
+    InstalledClient client = 1;
+}
+
+message SetAutoUpdateRequest {
+    string client_id = 1;
+    bool   enabled   = 2;
+}
+
+message SetAutoUpdateResponse {
+    InstalledClient client = 1;
+}
+
+message DismissUpdateRequest {
+    string client_id = 1;
+
+    // The version to hide, normally ClientUpdate.available_version. Empty
+    // means the one currently offered.
+    string version = 2;
+}
+
+message DismissUpdateResponse {
+    InstalledClient client = 1;
 }
 
 enum ContainerStatus {

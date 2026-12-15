@@ -29,6 +29,10 @@ const (
 	ClientInstallService_RestartClient_FullMethodName   = "/woodhouse.api.v2.clients.ClientInstallService/RestartClient"
 	ClientInstallService_ListInstalled_FullMethodName   = "/woodhouse.api.v2.clients.ClientInstallService/ListInstalled"
 	ClientInstallService_WatchInstalled_FullMethodName  = "/woodhouse.api.v2.clients.ClientInstallService/WatchInstalled"
+	ClientInstallService_Update_FullMethodName          = "/woodhouse.api.v2.clients.ClientInstallService/Update"
+	ClientInstallService_Rollback_FullMethodName        = "/woodhouse.api.v2.clients.ClientInstallService/Rollback"
+	ClientInstallService_SetAutoUpdate_FullMethodName   = "/woodhouse.api.v2.clients.ClientInstallService/SetAutoUpdate"
+	ClientInstallService_DismissUpdate_FullMethodName   = "/woodhouse.api.v2.clients.ClientInstallService/DismissUpdate"
 	ClientInstallService_StreamLogs_FullMethodName      = "/woodhouse.api.v2.clients.ClientInstallService/StreamLogs"
 	ClientInstallService_GetFirewall_FullMethodName     = "/woodhouse.api.v2.clients.ClientInstallService/GetFirewall"
 )
@@ -73,6 +77,25 @@ type ClientInstallServiceClient interface {
 	// disconnects. A slow reader is sent the latest list, not every
 	// intermediate one.
 	WatchInstalled(ctx context.Context, in *WatchInstalledRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[WatchInstalledResponse], error)
+	// Update an installed client in place to a newer catalogue version. The
+	// call returns once the update has been accepted and recorded; the work
+	// (pulling the image, snapshotting /data, recreating the container and
+	// the health check) carries on in core and is reported through
+	// InstalledClient.update, as Install reports a pull. The old container
+	// keeps running until the new image has been pulled. Updates that need
+	// approval are refused with FAILED_PRECONDITION unless accept_permissions
+	// is set.
+	Update(ctx context.Context, in *UpdateRequest, opts ...grpc.CallOption) (*UpdateResponse, error)
+	// Roll an installed client back to the version it ran before its last
+	// update, restoring the config, granted permissions and the data
+	// snapshot taken at that update. State the client changed since the
+	// update is lost. Needs a previous version (InstalledClient.update
+	// can_rollback).
+	Rollback(ctx context.Context, in *RollbackRequest, opts ...grpc.CallOption) (*RollbackResponse, error)
+	// Turn automatic updates of a client on or off.
+	SetAutoUpdate(ctx context.Context, in *SetAutoUpdateRequest, opts ...grpc.CallOption) (*SetAutoUpdateResponse, error)
+	// Hide an offered version. A newer version is offered again.
+	DismissUpdate(ctx context.Context, in *DismissUpdateRequest, opts ...grpc.CallOption) (*DismissUpdateResponse, error)
 	// Stream the log output of an installed client's container.
 	StreamLogs(ctx context.Context, in *StreamLogsRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[LogLine], error)
 	// Get the firewall rules the installed clients need and who applies
@@ -197,6 +220,46 @@ func (c *clientInstallServiceClient) WatchInstalled(ctx context.Context, in *Wat
 // This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
 type ClientInstallService_WatchInstalledClient = grpc.ServerStreamingClient[WatchInstalledResponse]
 
+func (c *clientInstallServiceClient) Update(ctx context.Context, in *UpdateRequest, opts ...grpc.CallOption) (*UpdateResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UpdateResponse)
+	err := c.cc.Invoke(ctx, ClientInstallService_Update_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *clientInstallServiceClient) Rollback(ctx context.Context, in *RollbackRequest, opts ...grpc.CallOption) (*RollbackResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RollbackResponse)
+	err := c.cc.Invoke(ctx, ClientInstallService_Rollback_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *clientInstallServiceClient) SetAutoUpdate(ctx context.Context, in *SetAutoUpdateRequest, opts ...grpc.CallOption) (*SetAutoUpdateResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SetAutoUpdateResponse)
+	err := c.cc.Invoke(ctx, ClientInstallService_SetAutoUpdate_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *clientInstallServiceClient) DismissUpdate(ctx context.Context, in *DismissUpdateRequest, opts ...grpc.CallOption) (*DismissUpdateResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DismissUpdateResponse)
+	err := c.cc.Invoke(ctx, ClientInstallService_DismissUpdate_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *clientInstallServiceClient) StreamLogs(ctx context.Context, in *StreamLogsRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[LogLine], error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	stream, err := c.cc.NewStream(ctx, &ClientInstallService_ServiceDesc.Streams[1], ClientInstallService_StreamLogs_FullMethodName, cOpts...)
@@ -266,6 +329,25 @@ type ClientInstallServiceServer interface {
 	// disconnects. A slow reader is sent the latest list, not every
 	// intermediate one.
 	WatchInstalled(*WatchInstalledRequest, grpc.ServerStreamingServer[WatchInstalledResponse]) error
+	// Update an installed client in place to a newer catalogue version. The
+	// call returns once the update has been accepted and recorded; the work
+	// (pulling the image, snapshotting /data, recreating the container and
+	// the health check) carries on in core and is reported through
+	// InstalledClient.update, as Install reports a pull. The old container
+	// keeps running until the new image has been pulled. Updates that need
+	// approval are refused with FAILED_PRECONDITION unless accept_permissions
+	// is set.
+	Update(context.Context, *UpdateRequest) (*UpdateResponse, error)
+	// Roll an installed client back to the version it ran before its last
+	// update, restoring the config, granted permissions and the data
+	// snapshot taken at that update. State the client changed since the
+	// update is lost. Needs a previous version (InstalledClient.update
+	// can_rollback).
+	Rollback(context.Context, *RollbackRequest) (*RollbackResponse, error)
+	// Turn automatic updates of a client on or off.
+	SetAutoUpdate(context.Context, *SetAutoUpdateRequest) (*SetAutoUpdateResponse, error)
+	// Hide an offered version. A newer version is offered again.
+	DismissUpdate(context.Context, *DismissUpdateRequest) (*DismissUpdateResponse, error)
 	// Stream the log output of an installed client's container.
 	StreamLogs(*StreamLogsRequest, grpc.ServerStreamingServer[LogLine]) error
 	// Get the firewall rules the installed clients need and who applies
@@ -310,6 +392,18 @@ func (UnimplementedClientInstallServiceServer) ListInstalled(context.Context, *L
 }
 func (UnimplementedClientInstallServiceServer) WatchInstalled(*WatchInstalledRequest, grpc.ServerStreamingServer[WatchInstalledResponse]) error {
 	return status.Error(codes.Unimplemented, "method WatchInstalled not implemented")
+}
+func (UnimplementedClientInstallServiceServer) Update(context.Context, *UpdateRequest) (*UpdateResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method Update not implemented")
+}
+func (UnimplementedClientInstallServiceServer) Rollback(context.Context, *RollbackRequest) (*RollbackResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method Rollback not implemented")
+}
+func (UnimplementedClientInstallServiceServer) SetAutoUpdate(context.Context, *SetAutoUpdateRequest) (*SetAutoUpdateResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SetAutoUpdate not implemented")
+}
+func (UnimplementedClientInstallServiceServer) DismissUpdate(context.Context, *DismissUpdateRequest) (*DismissUpdateResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method DismissUpdate not implemented")
 }
 func (UnimplementedClientInstallServiceServer) StreamLogs(*StreamLogsRequest, grpc.ServerStreamingServer[LogLine]) error {
 	return status.Error(codes.Unimplemented, "method StreamLogs not implemented")
@@ -511,6 +605,78 @@ func _ClientInstallService_WatchInstalled_Handler(srv interface{}, stream grpc.S
 // This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
 type ClientInstallService_WatchInstalledServer = grpc.ServerStreamingServer[WatchInstalledResponse]
 
+func _ClientInstallService_Update_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ClientInstallServiceServer).Update(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ClientInstallService_Update_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ClientInstallServiceServer).Update(ctx, req.(*UpdateRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ClientInstallService_Rollback_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RollbackRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ClientInstallServiceServer).Rollback(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ClientInstallService_Rollback_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ClientInstallServiceServer).Rollback(ctx, req.(*RollbackRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ClientInstallService_SetAutoUpdate_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SetAutoUpdateRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ClientInstallServiceServer).SetAutoUpdate(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ClientInstallService_SetAutoUpdate_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ClientInstallServiceServer).SetAutoUpdate(ctx, req.(*SetAutoUpdateRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ClientInstallService_DismissUpdate_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DismissUpdateRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ClientInstallServiceServer).DismissUpdate(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ClientInstallService_DismissUpdate_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ClientInstallServiceServer).DismissUpdate(ctx, req.(*DismissUpdateRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _ClientInstallService_StreamLogs_Handler(srv interface{}, stream grpc.ServerStream) error {
 	m := new(StreamLogsRequest)
 	if err := stream.RecvMsg(m); err != nil {
@@ -582,6 +748,22 @@ var ClientInstallService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ListInstalled",
 			Handler:    _ClientInstallService_ListInstalled_Handler,
+		},
+		{
+			MethodName: "Update",
+			Handler:    _ClientInstallService_Update_Handler,
+		},
+		{
+			MethodName: "Rollback",
+			Handler:    _ClientInstallService_Rollback_Handler,
+		},
+		{
+			MethodName: "SetAutoUpdate",
+			Handler:    _ClientInstallService_SetAutoUpdate_Handler,
+		},
+		{
+			MethodName: "DismissUpdate",
+			Handler:    _ClientInstallService_DismissUpdate_Handler,
 		},
 		{
 			MethodName: "GetFirewall",

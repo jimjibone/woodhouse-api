@@ -174,6 +174,149 @@ func (DataOnUninstall) EnumDescriptor() ([]byte, []int) {
 	return file_clients_install_service_proto_rawDescGZIP(), []int{2}
 }
 
+type UpdateState int32
+
+const (
+	UpdateState_UPDATE_STATE_UNSPECIFIED UpdateState = 0
+	// Nothing to offer: up to date, the newer versions are not compatible or
+	// revoked, or the offered version was dismissed.
+	UpdateState_UPDATE_STATE_NONE UpdateState = 1
+	// A newer version is available and needs no approval, but automatic
+	// updates are off for this client. Update applies it.
+	UpdateState_UPDATE_STATE_AVAILABLE UpdateState = 2
+	// A newer version needs no approval and will be applied in the update
+	// window (next_window_ms), or at once if the installed version is
+	// revoked.
+	UpdateState_UPDATE_STATE_SCHEDULED UpdateState = 3
+	// A newer version needs an admin to approve it; see approval_reasons.
+	// Update with accept_permissions applies it.
+	UpdateState_UPDATE_STATE_NEEDS_APPROVAL UpdateState = 4
+	// A newer version exists but cannot be installed; see blocked_reason.
+	UpdateState_UPDATE_STATE_BLOCKED UpdateState = 5
+	// An update or a rollback is in progress; see phase.
+	UpdateState_UPDATE_STATE_UPDATING UpdateState = 6
+	// The newest offered version failed its health check and the client was
+	// rolled back. It is not retried automatically; Update retries it.
+	UpdateState_UPDATE_STATE_ROLLED_BACK UpdateState = 7
+	// The last update or rollback failed in a way that needs attention; see
+	// last_error.
+	UpdateState_UPDATE_STATE_FAILED UpdateState = 8
+)
+
+// Enum value maps for UpdateState.
+var (
+	UpdateState_name = map[int32]string{
+		0: "UPDATE_STATE_UNSPECIFIED",
+		1: "UPDATE_STATE_NONE",
+		2: "UPDATE_STATE_AVAILABLE",
+		3: "UPDATE_STATE_SCHEDULED",
+		4: "UPDATE_STATE_NEEDS_APPROVAL",
+		5: "UPDATE_STATE_BLOCKED",
+		6: "UPDATE_STATE_UPDATING",
+		7: "UPDATE_STATE_ROLLED_BACK",
+		8: "UPDATE_STATE_FAILED",
+	}
+	UpdateState_value = map[string]int32{
+		"UPDATE_STATE_UNSPECIFIED":    0,
+		"UPDATE_STATE_NONE":           1,
+		"UPDATE_STATE_AVAILABLE":      2,
+		"UPDATE_STATE_SCHEDULED":      3,
+		"UPDATE_STATE_NEEDS_APPROVAL": 4,
+		"UPDATE_STATE_BLOCKED":        5,
+		"UPDATE_STATE_UPDATING":       6,
+		"UPDATE_STATE_ROLLED_BACK":    7,
+		"UPDATE_STATE_FAILED":         8,
+	}
+)
+
+func (x UpdateState) Enum() *UpdateState {
+	p := new(UpdateState)
+	*p = x
+	return p
+}
+
+func (x UpdateState) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (UpdateState) Descriptor() protoreflect.EnumDescriptor {
+	return file_clients_install_service_proto_enumTypes[3].Descriptor()
+}
+
+func (UpdateState) Type() protoreflect.EnumType {
+	return &file_clients_install_service_proto_enumTypes[3]
+}
+
+func (x UpdateState) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use UpdateState.Descriptor instead.
+func (UpdateState) EnumDescriptor() ([]byte, []int) {
+	return file_clients_install_service_proto_rawDescGZIP(), []int{3}
+}
+
+type UpdatePhase int32
+
+const (
+	UpdatePhase_UPDATE_PHASE_UNSPECIFIED  UpdatePhase = 0
+	UpdatePhase_UPDATE_PHASE_PULLING      UpdatePhase = 1 // The old container is still running.
+	UpdatePhase_UPDATE_PHASE_STOPPING     UpdatePhase = 2
+	UpdatePhase_UPDATE_PHASE_SNAPSHOT     UpdatePhase = 3 // Copying /data aside.
+	UpdatePhase_UPDATE_PHASE_STARTING     UpdatePhase = 4 // Recreating on the new image.
+	UpdatePhase_UPDATE_PHASE_HEALTH_CHECK UpdatePhase = 5
+	UpdatePhase_UPDATE_PHASE_ROLLING_BACK UpdatePhase = 6
+)
+
+// Enum value maps for UpdatePhase.
+var (
+	UpdatePhase_name = map[int32]string{
+		0: "UPDATE_PHASE_UNSPECIFIED",
+		1: "UPDATE_PHASE_PULLING",
+		2: "UPDATE_PHASE_STOPPING",
+		3: "UPDATE_PHASE_SNAPSHOT",
+		4: "UPDATE_PHASE_STARTING",
+		5: "UPDATE_PHASE_HEALTH_CHECK",
+		6: "UPDATE_PHASE_ROLLING_BACK",
+	}
+	UpdatePhase_value = map[string]int32{
+		"UPDATE_PHASE_UNSPECIFIED":  0,
+		"UPDATE_PHASE_PULLING":      1,
+		"UPDATE_PHASE_STOPPING":     2,
+		"UPDATE_PHASE_SNAPSHOT":     3,
+		"UPDATE_PHASE_STARTING":     4,
+		"UPDATE_PHASE_HEALTH_CHECK": 5,
+		"UPDATE_PHASE_ROLLING_BACK": 6,
+	}
+)
+
+func (x UpdatePhase) Enum() *UpdatePhase {
+	p := new(UpdatePhase)
+	*p = x
+	return p
+}
+
+func (x UpdatePhase) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (UpdatePhase) Descriptor() protoreflect.EnumDescriptor {
+	return file_clients_install_service_proto_enumTypes[4].Descriptor()
+}
+
+func (UpdatePhase) Type() protoreflect.EnumType {
+	return &file_clients_install_service_proto_enumTypes[4]
+}
+
+func (x UpdatePhase) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use UpdatePhase.Descriptor instead.
+func (UpdatePhase) EnumDescriptor() ([]byte, []int) {
+	return file_clients_install_service_proto_rawDescGZIP(), []int{4}
+}
+
 type ContainerStatus int32
 
 const (
@@ -222,11 +365,11 @@ func (x ContainerStatus) String() string {
 }
 
 func (ContainerStatus) Descriptor() protoreflect.EnumDescriptor {
-	return file_clients_install_service_proto_enumTypes[3].Descriptor()
+	return file_clients_install_service_proto_enumTypes[5].Descriptor()
 }
 
 func (ContainerStatus) Type() protoreflect.EnumType {
-	return &file_clients_install_service_proto_enumTypes[3]
+	return &file_clients_install_service_proto_enumTypes[5]
 }
 
 func (x ContainerStatus) Number() protoreflect.EnumNumber {
@@ -235,7 +378,7 @@ func (x ContainerStatus) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ContainerStatus.Descriptor instead.
 func (ContainerStatus) EnumDescriptor() ([]byte, []int) {
-	return file_clients_install_service_proto_rawDescGZIP(), []int{3}
+	return file_clients_install_service_proto_rawDescGZIP(), []int{5}
 }
 
 type LogStream int32
@@ -271,11 +414,11 @@ func (x LogStream) String() string {
 }
 
 func (LogStream) Descriptor() protoreflect.EnumDescriptor {
-	return file_clients_install_service_proto_enumTypes[4].Descriptor()
+	return file_clients_install_service_proto_enumTypes[6].Descriptor()
 }
 
 func (LogStream) Type() protoreflect.EnumType {
-	return &file_clients_install_service_proto_enumTypes[4]
+	return &file_clients_install_service_proto_enumTypes[6]
 }
 
 func (x LogStream) Number() protoreflect.EnumNumber {
@@ -284,7 +427,7 @@ func (x LogStream) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use LogStream.Descriptor instead.
 func (LogStream) EnumDescriptor() ([]byte, []int) {
-	return file_clients_install_service_proto_rawDescGZIP(), []int{4}
+	return file_clients_install_service_proto_rawDescGZIP(), []int{6}
 }
 
 type GetEngineStatusRequest struct {
@@ -1829,8 +1972,10 @@ type InstalledClient struct {
 	// The woodhouse client id the client runs as; client_id unless the
 	// install set another.
 	WoodhouseClientId string `protobuf:"bytes,13,opt,name=woodhouse_client_id,json=woodhouseClientId,proto3" json:"woodhouse_client_id,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// Update status; always set.
+	Update        *ClientUpdate `protobuf:"bytes,14,opt,name=update,proto3" json:"update,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *InstalledClient) Reset() {
@@ -1954,6 +2099,674 @@ func (x *InstalledClient) GetWoodhouseClientId() string {
 	return ""
 }
 
+func (x *InstalledClient) GetUpdate() *ClientUpdate {
+	if x != nil {
+		return x.Update
+	}
+	return nil
+}
+
+// ClientUpdate is the update status of an installed client.
+type ClientUpdate struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	State UpdateState            `protobuf:"varint,1,opt,name=state,proto3,enum=woodhouse.api.v2.clients.UpdateState" json:"state,omitempty"`
+	// The version Update would install: the newest compatible, not revoked
+	// version newer than the installed one. Empty when state is NONE.
+	AvailableVersion string `protobuf:"bytes,2,opt,name=available_version,json=availableVersion,proto3" json:"available_version,omitempty"`
+	AvailableImage   string `protobuf:"bytes,3,opt,name=available_image,json=availableImage,proto3" json:"available_image,omitempty"`
+	// The permissions of the available version, for showing the increase.
+	AvailablePermissions *ClientPermissions `protobuf:"bytes,4,opt,name=available_permissions,json=availablePermissions,proto3" json:"available_permissions,omitempty"`
+	// Human readable ways the available version asks for more than the
+	// installed one (a wider network, new devices, new ports).
+	PermissionIncrease []string `protobuf:"bytes,5,rep,name=permission_increase,json=permissionIncrease,proto3" json:"permission_increase,omitempty"`
+	// Everything that makes state NEEDS_APPROVAL: the permission increase,
+	// new device permissions, a config that no longer fits the new schema,
+	// or no data snapshot being possible.
+	ApprovalReasons []string `protobuf:"bytes,6,rep,name=approval_reasons,json=approvalReasons,proto3" json:"approval_reasons,omitempty"`
+	// Update must be given device_paths for the available version's devices.
+	NeedsDevicePaths bool `protobuf:"varint,7,opt,name=needs_device_paths,json=needsDevicePaths,proto3" json:"needs_device_paths,omitempty"`
+	// The current config does not validate against the available version's
+	// config schema; Update must be given a new config_json. Details in
+	// config_error.
+	NeedsConfig bool   `protobuf:"varint,8,opt,name=needs_config,json=needsConfig,proto3" json:"needs_config,omitempty"`
+	ConfigError string `protobuf:"bytes,9,opt,name=config_error,json=configError,proto3" json:"config_error,omitempty"`
+	// The available version's config schema, to render a form for
+	// needs_config.
+	AvailableConfigSchemaJson string `protobuf:"bytes,10,opt,name=available_config_schema_json,json=availableConfigSchemaJson,proto3" json:"available_config_schema_json,omitempty"`
+	// Why the update is blocked (state BLOCKED), e.g. a port another client
+	// holds.
+	BlockedReason string `protobuf:"bytes,11,opt,name=blocked_reason,json=blockedReason,proto3" json:"blocked_reason,omitempty"`
+	// The installed image has been revoked in the catalogue.
+	InstalledRevoked bool `protobuf:"varint,12,opt,name=installed_revoked,json=installedRevoked,proto3" json:"installed_revoked,omitempty"`
+	// The installed client updates itself in the update window.
+	AutoUpdate bool `protobuf:"varint,13,opt,name=auto_update,json=autoUpdate,proto3" json:"auto_update,omitempty"`
+	// The version hidden by DismissUpdate, if any.
+	DismissedVersion string `protobuf:"bytes,14,opt,name=dismissed_version,json=dismissedVersion,proto3" json:"dismissed_version,omitempty"`
+	// Set while state is UPDATING.
+	Phase         UpdatePhase   `protobuf:"varint,15,opt,name=phase,proto3,enum=woodhouse.api.v2.clients.UpdatePhase" json:"phase,omitempty"`
+	TargetVersion string        `protobuf:"bytes,16,opt,name=target_version,json=targetVersion,proto3" json:"target_version,omitempty"`
+	Pull          *PullProgress `protobuf:"bytes,17,opt,name=pull,proto3" json:"pull,omitempty"` // Set while phase is PULLING.
+	// The last failure: an update that could not be applied, or why the
+	// last one was rolled back. Cleared by the next update.
+	LastError string `protobuf:"bytes,18,opt,name=last_error,json=lastError,proto3" json:"last_error,omitempty"`
+	// The version that was rolled back, if any.
+	FailedVersion string `protobuf:"bytes,19,opt,name=failed_version,json=failedVersion,proto3" json:"failed_version,omitempty"`
+	// The version the client ran before its last update; empty if there is
+	// nothing to roll back to.
+	PreviousVersion string `protobuf:"bytes,20,opt,name=previous_version,json=previousVersion,proto3" json:"previous_version,omitempty"`
+	// When the data snapshot of that version was taken; zero if there is
+	// none.
+	SnapshotAtMs int64 `protobuf:"zigzag64,21,opt,name=snapshot_at_ms,json=snapshotAtMs,proto3" json:"snapshot_at_ms,omitempty"`
+	// Rollback is possible now.
+	CanRollback bool `protobuf:"varint,22,opt,name=can_rollback,json=canRollback,proto3" json:"can_rollback,omitempty"`
+	// When the next update window opens (or, within one, now); zero if no
+	// update is scheduled.
+	NextWindowMs  int64 `protobuf:"zigzag64,23,opt,name=next_window_ms,json=nextWindowMs,proto3" json:"next_window_ms,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ClientUpdate) Reset() {
+	*x = ClientUpdate{}
+	mi := &file_clients_install_service_proto_msgTypes[28]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ClientUpdate) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ClientUpdate) ProtoMessage() {}
+
+func (x *ClientUpdate) ProtoReflect() protoreflect.Message {
+	mi := &file_clients_install_service_proto_msgTypes[28]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ClientUpdate.ProtoReflect.Descriptor instead.
+func (*ClientUpdate) Descriptor() ([]byte, []int) {
+	return file_clients_install_service_proto_rawDescGZIP(), []int{28}
+}
+
+func (x *ClientUpdate) GetState() UpdateState {
+	if x != nil {
+		return x.State
+	}
+	return UpdateState_UPDATE_STATE_UNSPECIFIED
+}
+
+func (x *ClientUpdate) GetAvailableVersion() string {
+	if x != nil {
+		return x.AvailableVersion
+	}
+	return ""
+}
+
+func (x *ClientUpdate) GetAvailableImage() string {
+	if x != nil {
+		return x.AvailableImage
+	}
+	return ""
+}
+
+func (x *ClientUpdate) GetAvailablePermissions() *ClientPermissions {
+	if x != nil {
+		return x.AvailablePermissions
+	}
+	return nil
+}
+
+func (x *ClientUpdate) GetPermissionIncrease() []string {
+	if x != nil {
+		return x.PermissionIncrease
+	}
+	return nil
+}
+
+func (x *ClientUpdate) GetApprovalReasons() []string {
+	if x != nil {
+		return x.ApprovalReasons
+	}
+	return nil
+}
+
+func (x *ClientUpdate) GetNeedsDevicePaths() bool {
+	if x != nil {
+		return x.NeedsDevicePaths
+	}
+	return false
+}
+
+func (x *ClientUpdate) GetNeedsConfig() bool {
+	if x != nil {
+		return x.NeedsConfig
+	}
+	return false
+}
+
+func (x *ClientUpdate) GetConfigError() string {
+	if x != nil {
+		return x.ConfigError
+	}
+	return ""
+}
+
+func (x *ClientUpdate) GetAvailableConfigSchemaJson() string {
+	if x != nil {
+		return x.AvailableConfigSchemaJson
+	}
+	return ""
+}
+
+func (x *ClientUpdate) GetBlockedReason() string {
+	if x != nil {
+		return x.BlockedReason
+	}
+	return ""
+}
+
+func (x *ClientUpdate) GetInstalledRevoked() bool {
+	if x != nil {
+		return x.InstalledRevoked
+	}
+	return false
+}
+
+func (x *ClientUpdate) GetAutoUpdate() bool {
+	if x != nil {
+		return x.AutoUpdate
+	}
+	return false
+}
+
+func (x *ClientUpdate) GetDismissedVersion() string {
+	if x != nil {
+		return x.DismissedVersion
+	}
+	return ""
+}
+
+func (x *ClientUpdate) GetPhase() UpdatePhase {
+	if x != nil {
+		return x.Phase
+	}
+	return UpdatePhase_UPDATE_PHASE_UNSPECIFIED
+}
+
+func (x *ClientUpdate) GetTargetVersion() string {
+	if x != nil {
+		return x.TargetVersion
+	}
+	return ""
+}
+
+func (x *ClientUpdate) GetPull() *PullProgress {
+	if x != nil {
+		return x.Pull
+	}
+	return nil
+}
+
+func (x *ClientUpdate) GetLastError() string {
+	if x != nil {
+		return x.LastError
+	}
+	return ""
+}
+
+func (x *ClientUpdate) GetFailedVersion() string {
+	if x != nil {
+		return x.FailedVersion
+	}
+	return ""
+}
+
+func (x *ClientUpdate) GetPreviousVersion() string {
+	if x != nil {
+		return x.PreviousVersion
+	}
+	return ""
+}
+
+func (x *ClientUpdate) GetSnapshotAtMs() int64 {
+	if x != nil {
+		return x.SnapshotAtMs
+	}
+	return 0
+}
+
+func (x *ClientUpdate) GetCanRollback() bool {
+	if x != nil {
+		return x.CanRollback
+	}
+	return false
+}
+
+func (x *ClientUpdate) GetNextWindowMs() int64 {
+	if x != nil {
+		return x.NextWindowMs
+	}
+	return 0
+}
+
+type UpdateRequest struct {
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	ClientId string                 `protobuf:"bytes,1,opt,name=client_id,json=clientId,proto3" json:"client_id,omitempty"`
+	// Empty means the newest offered version (ClientUpdate.available_version).
+	Version string `protobuf:"bytes,2,opt,name=version,proto3" json:"version,omitempty"`
+	// Must be true if the update needs approval (see ClientUpdate), i.e. the
+	// caller confirms it showed the permission increase. Ignored otherwise.
+	AcceptPermissions bool `protobuf:"varint,3,opt,name=accept_permissions,json=acceptPermissions,proto3" json:"accept_permissions,omitempty"`
+	// Host device paths for the new version's device permissions, in
+	// manifest order. Required if needs_device_paths; otherwise empty keeps
+	// the current ones.
+	DevicePaths []string `protobuf:"bytes,4,rep,name=device_paths,json=devicePaths,proto3" json:"device_paths,omitempty"`
+	// An object matching the new version's config schema. Required if
+	// needs_config; otherwise empty keeps the current config.
+	ConfigJson    string `protobuf:"bytes,5,opt,name=config_json,json=configJson,proto3" json:"config_json,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateRequest) Reset() {
+	*x = UpdateRequest{}
+	mi := &file_clients_install_service_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateRequest) ProtoMessage() {}
+
+func (x *UpdateRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_clients_install_service_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateRequest.ProtoReflect.Descriptor instead.
+func (*UpdateRequest) Descriptor() ([]byte, []int) {
+	return file_clients_install_service_proto_rawDescGZIP(), []int{29}
+}
+
+func (x *UpdateRequest) GetClientId() string {
+	if x != nil {
+		return x.ClientId
+	}
+	return ""
+}
+
+func (x *UpdateRequest) GetVersion() string {
+	if x != nil {
+		return x.Version
+	}
+	return ""
+}
+
+func (x *UpdateRequest) GetAcceptPermissions() bool {
+	if x != nil {
+		return x.AcceptPermissions
+	}
+	return false
+}
+
+func (x *UpdateRequest) GetDevicePaths() []string {
+	if x != nil {
+		return x.DevicePaths
+	}
+	return nil
+}
+
+func (x *UpdateRequest) GetConfigJson() string {
+	if x != nil {
+		return x.ConfigJson
+	}
+	return ""
+}
+
+type UpdateResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Client        *InstalledClient       `protobuf:"bytes,1,opt,name=client,proto3" json:"client,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateResponse) Reset() {
+	*x = UpdateResponse{}
+	mi := &file_clients_install_service_proto_msgTypes[30]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateResponse) ProtoMessage() {}
+
+func (x *UpdateResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_clients_install_service_proto_msgTypes[30]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateResponse.ProtoReflect.Descriptor instead.
+func (*UpdateResponse) Descriptor() ([]byte, []int) {
+	return file_clients_install_service_proto_rawDescGZIP(), []int{30}
+}
+
+func (x *UpdateResponse) GetClient() *InstalledClient {
+	if x != nil {
+		return x.Client
+	}
+	return nil
+}
+
+type RollbackRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ClientId      string                 `protobuf:"bytes,1,opt,name=client_id,json=clientId,proto3" json:"client_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RollbackRequest) Reset() {
+	*x = RollbackRequest{}
+	mi := &file_clients_install_service_proto_msgTypes[31]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RollbackRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RollbackRequest) ProtoMessage() {}
+
+func (x *RollbackRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_clients_install_service_proto_msgTypes[31]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RollbackRequest.ProtoReflect.Descriptor instead.
+func (*RollbackRequest) Descriptor() ([]byte, []int) {
+	return file_clients_install_service_proto_rawDescGZIP(), []int{31}
+}
+
+func (x *RollbackRequest) GetClientId() string {
+	if x != nil {
+		return x.ClientId
+	}
+	return ""
+}
+
+type RollbackResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Client        *InstalledClient       `protobuf:"bytes,1,opt,name=client,proto3" json:"client,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RollbackResponse) Reset() {
+	*x = RollbackResponse{}
+	mi := &file_clients_install_service_proto_msgTypes[32]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RollbackResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RollbackResponse) ProtoMessage() {}
+
+func (x *RollbackResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_clients_install_service_proto_msgTypes[32]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RollbackResponse.ProtoReflect.Descriptor instead.
+func (*RollbackResponse) Descriptor() ([]byte, []int) {
+	return file_clients_install_service_proto_rawDescGZIP(), []int{32}
+}
+
+func (x *RollbackResponse) GetClient() *InstalledClient {
+	if x != nil {
+		return x.Client
+	}
+	return nil
+}
+
+type SetAutoUpdateRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ClientId      string                 `protobuf:"bytes,1,opt,name=client_id,json=clientId,proto3" json:"client_id,omitempty"`
+	Enabled       bool                   `protobuf:"varint,2,opt,name=enabled,proto3" json:"enabled,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetAutoUpdateRequest) Reset() {
+	*x = SetAutoUpdateRequest{}
+	mi := &file_clients_install_service_proto_msgTypes[33]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetAutoUpdateRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetAutoUpdateRequest) ProtoMessage() {}
+
+func (x *SetAutoUpdateRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_clients_install_service_proto_msgTypes[33]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetAutoUpdateRequest.ProtoReflect.Descriptor instead.
+func (*SetAutoUpdateRequest) Descriptor() ([]byte, []int) {
+	return file_clients_install_service_proto_rawDescGZIP(), []int{33}
+}
+
+func (x *SetAutoUpdateRequest) GetClientId() string {
+	if x != nil {
+		return x.ClientId
+	}
+	return ""
+}
+
+func (x *SetAutoUpdateRequest) GetEnabled() bool {
+	if x != nil {
+		return x.Enabled
+	}
+	return false
+}
+
+type SetAutoUpdateResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Client        *InstalledClient       `protobuf:"bytes,1,opt,name=client,proto3" json:"client,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetAutoUpdateResponse) Reset() {
+	*x = SetAutoUpdateResponse{}
+	mi := &file_clients_install_service_proto_msgTypes[34]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetAutoUpdateResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetAutoUpdateResponse) ProtoMessage() {}
+
+func (x *SetAutoUpdateResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_clients_install_service_proto_msgTypes[34]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetAutoUpdateResponse.ProtoReflect.Descriptor instead.
+func (*SetAutoUpdateResponse) Descriptor() ([]byte, []int) {
+	return file_clients_install_service_proto_rawDescGZIP(), []int{34}
+}
+
+func (x *SetAutoUpdateResponse) GetClient() *InstalledClient {
+	if x != nil {
+		return x.Client
+	}
+	return nil
+}
+
+type DismissUpdateRequest struct {
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	ClientId string                 `protobuf:"bytes,1,opt,name=client_id,json=clientId,proto3" json:"client_id,omitempty"`
+	// The version to hide, normally ClientUpdate.available_version. Empty
+	// means the one currently offered.
+	Version       string `protobuf:"bytes,2,opt,name=version,proto3" json:"version,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DismissUpdateRequest) Reset() {
+	*x = DismissUpdateRequest{}
+	mi := &file_clients_install_service_proto_msgTypes[35]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DismissUpdateRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DismissUpdateRequest) ProtoMessage() {}
+
+func (x *DismissUpdateRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_clients_install_service_proto_msgTypes[35]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DismissUpdateRequest.ProtoReflect.Descriptor instead.
+func (*DismissUpdateRequest) Descriptor() ([]byte, []int) {
+	return file_clients_install_service_proto_rawDescGZIP(), []int{35}
+}
+
+func (x *DismissUpdateRequest) GetClientId() string {
+	if x != nil {
+		return x.ClientId
+	}
+	return ""
+}
+
+func (x *DismissUpdateRequest) GetVersion() string {
+	if x != nil {
+		return x.Version
+	}
+	return ""
+}
+
+type DismissUpdateResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Client        *InstalledClient       `protobuf:"bytes,1,opt,name=client,proto3" json:"client,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DismissUpdateResponse) Reset() {
+	*x = DismissUpdateResponse{}
+	mi := &file_clients_install_service_proto_msgTypes[36]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DismissUpdateResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DismissUpdateResponse) ProtoMessage() {}
+
+func (x *DismissUpdateResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_clients_install_service_proto_msgTypes[36]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DismissUpdateResponse.ProtoReflect.Descriptor instead.
+func (*DismissUpdateResponse) Descriptor() ([]byte, []int) {
+	return file_clients_install_service_proto_rawDescGZIP(), []int{36}
+}
+
+func (x *DismissUpdateResponse) GetClient() *InstalledClient {
+	if x != nil {
+		return x.Client
+	}
+	return nil
+}
+
 type ContainerState struct {
 	state        protoimpl.MessageState `protogen:"open.v1"`
 	Status       ContainerStatus        `protobuf:"varint,1,opt,name=status,proto3,enum=woodhouse.api.v2.clients.ContainerStatus" json:"status,omitempty"`
@@ -1972,7 +2785,7 @@ type ContainerState struct {
 
 func (x *ContainerState) Reset() {
 	*x = ContainerState{}
-	mi := &file_clients_install_service_proto_msgTypes[28]
+	mi := &file_clients_install_service_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1984,7 +2797,7 @@ func (x *ContainerState) String() string {
 func (*ContainerState) ProtoMessage() {}
 
 func (x *ContainerState) ProtoReflect() protoreflect.Message {
-	mi := &file_clients_install_service_proto_msgTypes[28]
+	mi := &file_clients_install_service_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1997,7 +2810,7 @@ func (x *ContainerState) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ContainerState.ProtoReflect.Descriptor instead.
 func (*ContainerState) Descriptor() ([]byte, []int) {
-	return file_clients_install_service_proto_rawDescGZIP(), []int{28}
+	return file_clients_install_service_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *ContainerState) GetStatus() ContainerStatus {
@@ -2070,7 +2883,7 @@ type PullProgress struct {
 
 func (x *PullProgress) Reset() {
 	*x = PullProgress{}
-	mi := &file_clients_install_service_proto_msgTypes[29]
+	mi := &file_clients_install_service_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2082,7 +2895,7 @@ func (x *PullProgress) String() string {
 func (*PullProgress) ProtoMessage() {}
 
 func (x *PullProgress) ProtoReflect() protoreflect.Message {
-	mi := &file_clients_install_service_proto_msgTypes[29]
+	mi := &file_clients_install_service_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2095,7 +2908,7 @@ func (x *PullProgress) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PullProgress.ProtoReflect.Descriptor instead.
 func (*PullProgress) Descriptor() ([]byte, []int) {
-	return file_clients_install_service_proto_rawDescGZIP(), []int{29}
+	return file_clients_install_service_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *PullProgress) GetBytesDone() int64 {
@@ -2138,7 +2951,7 @@ type StreamLogsRequest struct {
 
 func (x *StreamLogsRequest) Reset() {
 	*x = StreamLogsRequest{}
-	mi := &file_clients_install_service_proto_msgTypes[30]
+	mi := &file_clients_install_service_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2150,7 +2963,7 @@ func (x *StreamLogsRequest) String() string {
 func (*StreamLogsRequest) ProtoMessage() {}
 
 func (x *StreamLogsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_clients_install_service_proto_msgTypes[30]
+	mi := &file_clients_install_service_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2163,7 +2976,7 @@ func (x *StreamLogsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StreamLogsRequest.ProtoReflect.Descriptor instead.
 func (*StreamLogsRequest) Descriptor() ([]byte, []int) {
-	return file_clients_install_service_proto_rawDescGZIP(), []int{30}
+	return file_clients_install_service_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *StreamLogsRequest) GetClientId() string {
@@ -2205,7 +3018,7 @@ type LogLine struct {
 
 func (x *LogLine) Reset() {
 	*x = LogLine{}
-	mi := &file_clients_install_service_proto_msgTypes[31]
+	mi := &file_clients_install_service_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2217,7 +3030,7 @@ func (x *LogLine) String() string {
 func (*LogLine) ProtoMessage() {}
 
 func (x *LogLine) ProtoReflect() protoreflect.Message {
-	mi := &file_clients_install_service_proto_msgTypes[31]
+	mi := &file_clients_install_service_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2230,7 +3043,7 @@ func (x *LogLine) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LogLine.ProtoReflect.Descriptor instead.
 func (*LogLine) Descriptor() ([]byte, []int) {
-	return file_clients_install_service_proto_rawDescGZIP(), []int{31}
+	return file_clients_install_service_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *LogLine) GetStream() LogStream {
@@ -2358,7 +3171,7 @@ const file_clients_install_service_proto_rawDesc = "" +
 	"\x15WatchInstalledRequest\"{\n" +
 	"\x16WatchInstalledResponse\x12C\n" +
 	"\aclients\x18\x01 \x03(\v2).woodhouse.api.v2.clients.InstalledClientR\aclients\x12\x1c\n" +
-	"\theartbeat\x18\x02 \x01(\bR\theartbeat\"\xfe\x03\n" +
+	"\theartbeat\x18\x02 \x01(\bR\theartbeat\"\xbe\x04\n" +
 	"\x0fInstalledClient\x12\x1b\n" +
 	"\tclient_id\x18\x01 \x01(\tR\bclientId\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x12\n" +
@@ -2374,7 +3187,58 @@ const file_clients_install_service_proto_rawDesc = "" +
 	" \x01(\x12R\rinstalledAtMs\x12\"\n" +
 	"\rupdated_at_ms\x18\v \x01(\x12R\vupdatedAtMs\x12>\n" +
 	"\x05state\x18\f \x01(\v2(.woodhouse.api.v2.clients.ContainerStateR\x05state\x12.\n" +
-	"\x13woodhouse_client_id\x18\r \x01(\tR\x11woodhouseClientId\"\xd4\x02\n" +
+	"\x13woodhouse_client_id\x18\r \x01(\tR\x11woodhouseClientId\x12>\n" +
+	"\x06update\x18\x0e \x01(\v2&.woodhouse.api.v2.clients.ClientUpdateR\x06update\"\xb6\b\n" +
+	"\fClientUpdate\x12;\n" +
+	"\x05state\x18\x01 \x01(\x0e2%.woodhouse.api.v2.clients.UpdateStateR\x05state\x12+\n" +
+	"\x11available_version\x18\x02 \x01(\tR\x10availableVersion\x12'\n" +
+	"\x0favailable_image\x18\x03 \x01(\tR\x0eavailableImage\x12`\n" +
+	"\x15available_permissions\x18\x04 \x01(\v2+.woodhouse.api.v2.clients.ClientPermissionsR\x14availablePermissions\x12/\n" +
+	"\x13permission_increase\x18\x05 \x03(\tR\x12permissionIncrease\x12)\n" +
+	"\x10approval_reasons\x18\x06 \x03(\tR\x0fapprovalReasons\x12,\n" +
+	"\x12needs_device_paths\x18\a \x01(\bR\x10needsDevicePaths\x12!\n" +
+	"\fneeds_config\x18\b \x01(\bR\vneedsConfig\x12!\n" +
+	"\fconfig_error\x18\t \x01(\tR\vconfigError\x12?\n" +
+	"\x1cavailable_config_schema_json\x18\n" +
+	" \x01(\tR\x19availableConfigSchemaJson\x12%\n" +
+	"\x0eblocked_reason\x18\v \x01(\tR\rblockedReason\x12+\n" +
+	"\x11installed_revoked\x18\f \x01(\bR\x10installedRevoked\x12\x1f\n" +
+	"\vauto_update\x18\r \x01(\bR\n" +
+	"autoUpdate\x12+\n" +
+	"\x11dismissed_version\x18\x0e \x01(\tR\x10dismissedVersion\x12;\n" +
+	"\x05phase\x18\x0f \x01(\x0e2%.woodhouse.api.v2.clients.UpdatePhaseR\x05phase\x12%\n" +
+	"\x0etarget_version\x18\x10 \x01(\tR\rtargetVersion\x12:\n" +
+	"\x04pull\x18\x11 \x01(\v2&.woodhouse.api.v2.clients.PullProgressR\x04pull\x12\x1d\n" +
+	"\n" +
+	"last_error\x18\x12 \x01(\tR\tlastError\x12%\n" +
+	"\x0efailed_version\x18\x13 \x01(\tR\rfailedVersion\x12)\n" +
+	"\x10previous_version\x18\x14 \x01(\tR\x0fpreviousVersion\x12$\n" +
+	"\x0esnapshot_at_ms\x18\x15 \x01(\x12R\fsnapshotAtMs\x12!\n" +
+	"\fcan_rollback\x18\x16 \x01(\bR\vcanRollback\x12$\n" +
+	"\x0enext_window_ms\x18\x17 \x01(\x12R\fnextWindowMs\"\xb9\x01\n" +
+	"\rUpdateRequest\x12\x1b\n" +
+	"\tclient_id\x18\x01 \x01(\tR\bclientId\x12\x18\n" +
+	"\aversion\x18\x02 \x01(\tR\aversion\x12-\n" +
+	"\x12accept_permissions\x18\x03 \x01(\bR\x11acceptPermissions\x12!\n" +
+	"\fdevice_paths\x18\x04 \x03(\tR\vdevicePaths\x12\x1f\n" +
+	"\vconfig_json\x18\x05 \x01(\tR\n" +
+	"configJson\"S\n" +
+	"\x0eUpdateResponse\x12A\n" +
+	"\x06client\x18\x01 \x01(\v2).woodhouse.api.v2.clients.InstalledClientR\x06client\".\n" +
+	"\x0fRollbackRequest\x12\x1b\n" +
+	"\tclient_id\x18\x01 \x01(\tR\bclientId\"U\n" +
+	"\x10RollbackResponse\x12A\n" +
+	"\x06client\x18\x01 \x01(\v2).woodhouse.api.v2.clients.InstalledClientR\x06client\"M\n" +
+	"\x14SetAutoUpdateRequest\x12\x1b\n" +
+	"\tclient_id\x18\x01 \x01(\tR\bclientId\x12\x18\n" +
+	"\aenabled\x18\x02 \x01(\bR\aenabled\"Z\n" +
+	"\x15SetAutoUpdateResponse\x12A\n" +
+	"\x06client\x18\x01 \x01(\v2).woodhouse.api.v2.clients.InstalledClientR\x06client\"M\n" +
+	"\x14DismissUpdateRequest\x12\x1b\n" +
+	"\tclient_id\x18\x01 \x01(\tR\bclientId\x12\x18\n" +
+	"\aversion\x18\x02 \x01(\tR\aversion\"Z\n" +
+	"\x15DismissUpdateResponse\x12A\n" +
+	"\x06client\x18\x01 \x01(\v2).woodhouse.api.v2.clients.InstalledClientR\x06client\"\xd4\x02\n" +
 	"\x0eContainerState\x12A\n" +
 	"\x06status\x18\x01 \x01(\x0e2).woodhouse.api.v2.clients.ContainerStatusR\x06status\x12!\n" +
 	"\fcontainer_id\x18\x02 \x01(\tR\vcontainerId\x12\"\n" +
@@ -2415,7 +3279,25 @@ const file_clients_install_service_proto_rawDesc = "" +
 	"\x0fDataOnUninstall\x12!\n" +
 	"\x1dDATA_ON_UNINSTALL_UNSPECIFIED\x10\x00\x12\x1a\n" +
 	"\x16DATA_ON_UNINSTALL_KEEP\x10\x01\x12\x1c\n" +
-	"\x18DATA_ON_UNINSTALL_DELETE\x10\x02*\x85\x02\n" +
+	"\x18DATA_ON_UNINSTALL_DELETE\x10\x02*\x87\x02\n" +
+	"\vUpdateState\x12\x1c\n" +
+	"\x18UPDATE_STATE_UNSPECIFIED\x10\x00\x12\x15\n" +
+	"\x11UPDATE_STATE_NONE\x10\x01\x12\x1a\n" +
+	"\x16UPDATE_STATE_AVAILABLE\x10\x02\x12\x1a\n" +
+	"\x16UPDATE_STATE_SCHEDULED\x10\x03\x12\x1f\n" +
+	"\x1bUPDATE_STATE_NEEDS_APPROVAL\x10\x04\x12\x18\n" +
+	"\x14UPDATE_STATE_BLOCKED\x10\x05\x12\x19\n" +
+	"\x15UPDATE_STATE_UPDATING\x10\x06\x12\x1c\n" +
+	"\x18UPDATE_STATE_ROLLED_BACK\x10\a\x12\x17\n" +
+	"\x13UPDATE_STATE_FAILED\x10\b*\xd4\x01\n" +
+	"\vUpdatePhase\x12\x1c\n" +
+	"\x18UPDATE_PHASE_UNSPECIFIED\x10\x00\x12\x18\n" +
+	"\x14UPDATE_PHASE_PULLING\x10\x01\x12\x19\n" +
+	"\x15UPDATE_PHASE_STOPPING\x10\x02\x12\x19\n" +
+	"\x15UPDATE_PHASE_SNAPSHOT\x10\x03\x12\x19\n" +
+	"\x15UPDATE_PHASE_STARTING\x10\x04\x12\x1d\n" +
+	"\x19UPDATE_PHASE_HEALTH_CHECK\x10\x05\x12\x1d\n" +
+	"\x19UPDATE_PHASE_ROLLING_BACK\x10\x06*\x85\x02\n" +
 	"\x0fContainerStatus\x12 \n" +
 	"\x1cCONTAINER_STATUS_UNSPECIFIED\x10\x00\x12\x1c\n" +
 	"\x18CONTAINER_STATUS_MISSING\x10\x01\x12\x1c\n" +
@@ -2428,8 +3310,7 @@ const file_clients_install_service_proto_rawDesc = "" +
 	"\tLogStream\x12\x1a\n" +
 	"\x16LOG_STREAM_UNSPECIFIED\x10\x00\x12\x15\n" +
 	"\x11LOG_STREAM_STDOUT\x10\x01\x12\x15\n" +
-	"\x11LOG_STREAM_STDERR\x10\x022\xb7\n" +
-	"\n" +
+	"\x11LOG_STREAM_STDERR\x10\x022\xdb\r\n" +
 	"\x14ClientInstallService\x12v\n" +
 	"\x0fGetEngineStatus\x120.woodhouse.api.v2.clients.GetEngineStatusRequest\x1a1.woodhouse.api.v2.clients.GetEngineStatusResponse\x12m\n" +
 	"\fGetCatalogue\x12-.woodhouse.api.v2.clients.GetCatalogueRequest\x1a..woodhouse.api.v2.clients.GetCatalogueResponse\x12^\n" +
@@ -2441,7 +3322,11 @@ const file_clients_install_service_proto_rawDesc = "" +
 	"StopClient\x12+.woodhouse.api.v2.clients.StopClientRequest\x1a,.woodhouse.api.v2.clients.StopClientResponse\x12p\n" +
 	"\rRestartClient\x12..woodhouse.api.v2.clients.RestartClientRequest\x1a/.woodhouse.api.v2.clients.RestartClientResponse\x12p\n" +
 	"\rListInstalled\x12..woodhouse.api.v2.clients.ListInstalledRequest\x1a/.woodhouse.api.v2.clients.ListInstalledResponse\x12u\n" +
-	"\x0eWatchInstalled\x12/.woodhouse.api.v2.clients.WatchInstalledRequest\x1a0.woodhouse.api.v2.clients.WatchInstalledResponse0\x01\x12^\n" +
+	"\x0eWatchInstalled\x12/.woodhouse.api.v2.clients.WatchInstalledRequest\x1a0.woodhouse.api.v2.clients.WatchInstalledResponse0\x01\x12[\n" +
+	"\x06Update\x12'.woodhouse.api.v2.clients.UpdateRequest\x1a(.woodhouse.api.v2.clients.UpdateResponse\x12a\n" +
+	"\bRollback\x12).woodhouse.api.v2.clients.RollbackRequest\x1a*.woodhouse.api.v2.clients.RollbackResponse\x12p\n" +
+	"\rSetAutoUpdate\x12..woodhouse.api.v2.clients.SetAutoUpdateRequest\x1a/.woodhouse.api.v2.clients.SetAutoUpdateResponse\x12p\n" +
+	"\rDismissUpdate\x12..woodhouse.api.v2.clients.DismissUpdateRequest\x1a/.woodhouse.api.v2.clients.DismissUpdateResponse\x12^\n" +
 	"\n" +
 	"StreamLogs\x12+.woodhouse.api.v2.clients.StreamLogsRequest\x1a!.woodhouse.api.v2.clients.LogLine0\x01\x12j\n" +
 	"\vGetFirewall\x12,.woodhouse.api.v2.clients.GetFirewallRequest\x1a-.woodhouse.api.v2.clients.GetFirewallResponseB=Z;github.com/jimjibone/woodhouse-api/go/v2/clients;clientsapib\x06proto3"
@@ -2458,99 +3343,127 @@ func file_clients_install_service_proto_rawDescGZIP() []byte {
 	return file_clients_install_service_proto_rawDescData
 }
 
-var file_clients_install_service_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
-var file_clients_install_service_proto_msgTypes = make([]protoimpl.MessageInfo, 32)
+var file_clients_install_service_proto_enumTypes = make([]protoimpl.EnumInfo, 7)
+var file_clients_install_service_proto_msgTypes = make([]protoimpl.MessageInfo, 41)
 var file_clients_install_service_proto_goTypes = []any{
 	(EngineKind)(0),                 // 0: woodhouse.api.v2.clients.EngineKind
 	(FirewallMode)(0),               // 1: woodhouse.api.v2.clients.FirewallMode
 	(DataOnUninstall)(0),            // 2: woodhouse.api.v2.clients.DataOnUninstall
-	(ContainerStatus)(0),            // 3: woodhouse.api.v2.clients.ContainerStatus
-	(LogStream)(0),                  // 4: woodhouse.api.v2.clients.LogStream
-	(*GetEngineStatusRequest)(nil),  // 5: woodhouse.api.v2.clients.GetEngineStatusRequest
-	(*GetEngineStatusResponse)(nil), // 6: woodhouse.api.v2.clients.GetEngineStatusResponse
-	(*GetFirewallRequest)(nil),      // 7: woodhouse.api.v2.clients.GetFirewallRequest
-	(*GetFirewallResponse)(nil),     // 8: woodhouse.api.v2.clients.GetFirewallResponse
-	(*GetCatalogueRequest)(nil),     // 9: woodhouse.api.v2.clients.GetCatalogueRequest
-	(*GetCatalogueResponse)(nil),    // 10: woodhouse.api.v2.clients.GetCatalogueResponse
-	(*CatalogueClient)(nil),         // 11: woodhouse.api.v2.clients.CatalogueClient
-	(*CatalogueVersion)(nil),        // 12: woodhouse.api.v2.clients.CatalogueVersion
-	(*ClientPermissions)(nil),       // 13: woodhouse.api.v2.clients.ClientPermissions
-	(*PortPermission)(nil),          // 14: woodhouse.api.v2.clients.PortPermission
-	(*DevicePermission)(nil),        // 15: woodhouse.api.v2.clients.DevicePermission
-	(*InstallRequest)(nil),          // 16: woodhouse.api.v2.clients.InstallRequest
-	(*InstallResponse)(nil),         // 17: woodhouse.api.v2.clients.InstallResponse
-	(*ConfigureClientRequest)(nil),  // 18: woodhouse.api.v2.clients.ConfigureClientRequest
-	(*ConfigureClientResponse)(nil), // 19: woodhouse.api.v2.clients.ConfigureClientResponse
-	(*UninstallRequest)(nil),        // 20: woodhouse.api.v2.clients.UninstallRequest
-	(*UninstallResponse)(nil),       // 21: woodhouse.api.v2.clients.UninstallResponse
-	(*StartClientRequest)(nil),      // 22: woodhouse.api.v2.clients.StartClientRequest
-	(*StartClientResponse)(nil),     // 23: woodhouse.api.v2.clients.StartClientResponse
-	(*StopClientRequest)(nil),       // 24: woodhouse.api.v2.clients.StopClientRequest
-	(*StopClientResponse)(nil),      // 25: woodhouse.api.v2.clients.StopClientResponse
-	(*RestartClientRequest)(nil),    // 26: woodhouse.api.v2.clients.RestartClientRequest
-	(*RestartClientResponse)(nil),   // 27: woodhouse.api.v2.clients.RestartClientResponse
-	(*ListInstalledRequest)(nil),    // 28: woodhouse.api.v2.clients.ListInstalledRequest
-	(*ListInstalledResponse)(nil),   // 29: woodhouse.api.v2.clients.ListInstalledResponse
-	(*WatchInstalledRequest)(nil),   // 30: woodhouse.api.v2.clients.WatchInstalledRequest
-	(*WatchInstalledResponse)(nil),  // 31: woodhouse.api.v2.clients.WatchInstalledResponse
-	(*InstalledClient)(nil),         // 32: woodhouse.api.v2.clients.InstalledClient
-	(*ContainerState)(nil),          // 33: woodhouse.api.v2.clients.ContainerState
-	(*PullProgress)(nil),            // 34: woodhouse.api.v2.clients.PullProgress
-	(*StreamLogsRequest)(nil),       // 35: woodhouse.api.v2.clients.StreamLogsRequest
-	(*LogLine)(nil),                 // 36: woodhouse.api.v2.clients.LogLine
-	(*ClientFirewallRule)(nil),      // 37: woodhouse.api.v2.clients.ClientFirewallRule
+	(UpdateState)(0),                // 3: woodhouse.api.v2.clients.UpdateState
+	(UpdatePhase)(0),                // 4: woodhouse.api.v2.clients.UpdatePhase
+	(ContainerStatus)(0),            // 5: woodhouse.api.v2.clients.ContainerStatus
+	(LogStream)(0),                  // 6: woodhouse.api.v2.clients.LogStream
+	(*GetEngineStatusRequest)(nil),  // 7: woodhouse.api.v2.clients.GetEngineStatusRequest
+	(*GetEngineStatusResponse)(nil), // 8: woodhouse.api.v2.clients.GetEngineStatusResponse
+	(*GetFirewallRequest)(nil),      // 9: woodhouse.api.v2.clients.GetFirewallRequest
+	(*GetFirewallResponse)(nil),     // 10: woodhouse.api.v2.clients.GetFirewallResponse
+	(*GetCatalogueRequest)(nil),     // 11: woodhouse.api.v2.clients.GetCatalogueRequest
+	(*GetCatalogueResponse)(nil),    // 12: woodhouse.api.v2.clients.GetCatalogueResponse
+	(*CatalogueClient)(nil),         // 13: woodhouse.api.v2.clients.CatalogueClient
+	(*CatalogueVersion)(nil),        // 14: woodhouse.api.v2.clients.CatalogueVersion
+	(*ClientPermissions)(nil),       // 15: woodhouse.api.v2.clients.ClientPermissions
+	(*PortPermission)(nil),          // 16: woodhouse.api.v2.clients.PortPermission
+	(*DevicePermission)(nil),        // 17: woodhouse.api.v2.clients.DevicePermission
+	(*InstallRequest)(nil),          // 18: woodhouse.api.v2.clients.InstallRequest
+	(*InstallResponse)(nil),         // 19: woodhouse.api.v2.clients.InstallResponse
+	(*ConfigureClientRequest)(nil),  // 20: woodhouse.api.v2.clients.ConfigureClientRequest
+	(*ConfigureClientResponse)(nil), // 21: woodhouse.api.v2.clients.ConfigureClientResponse
+	(*UninstallRequest)(nil),        // 22: woodhouse.api.v2.clients.UninstallRequest
+	(*UninstallResponse)(nil),       // 23: woodhouse.api.v2.clients.UninstallResponse
+	(*StartClientRequest)(nil),      // 24: woodhouse.api.v2.clients.StartClientRequest
+	(*StartClientResponse)(nil),     // 25: woodhouse.api.v2.clients.StartClientResponse
+	(*StopClientRequest)(nil),       // 26: woodhouse.api.v2.clients.StopClientRequest
+	(*StopClientResponse)(nil),      // 27: woodhouse.api.v2.clients.StopClientResponse
+	(*RestartClientRequest)(nil),    // 28: woodhouse.api.v2.clients.RestartClientRequest
+	(*RestartClientResponse)(nil),   // 29: woodhouse.api.v2.clients.RestartClientResponse
+	(*ListInstalledRequest)(nil),    // 30: woodhouse.api.v2.clients.ListInstalledRequest
+	(*ListInstalledResponse)(nil),   // 31: woodhouse.api.v2.clients.ListInstalledResponse
+	(*WatchInstalledRequest)(nil),   // 32: woodhouse.api.v2.clients.WatchInstalledRequest
+	(*WatchInstalledResponse)(nil),  // 33: woodhouse.api.v2.clients.WatchInstalledResponse
+	(*InstalledClient)(nil),         // 34: woodhouse.api.v2.clients.InstalledClient
+	(*ClientUpdate)(nil),            // 35: woodhouse.api.v2.clients.ClientUpdate
+	(*UpdateRequest)(nil),           // 36: woodhouse.api.v2.clients.UpdateRequest
+	(*UpdateResponse)(nil),          // 37: woodhouse.api.v2.clients.UpdateResponse
+	(*RollbackRequest)(nil),         // 38: woodhouse.api.v2.clients.RollbackRequest
+	(*RollbackResponse)(nil),        // 39: woodhouse.api.v2.clients.RollbackResponse
+	(*SetAutoUpdateRequest)(nil),    // 40: woodhouse.api.v2.clients.SetAutoUpdateRequest
+	(*SetAutoUpdateResponse)(nil),   // 41: woodhouse.api.v2.clients.SetAutoUpdateResponse
+	(*DismissUpdateRequest)(nil),    // 42: woodhouse.api.v2.clients.DismissUpdateRequest
+	(*DismissUpdateResponse)(nil),   // 43: woodhouse.api.v2.clients.DismissUpdateResponse
+	(*ContainerState)(nil),          // 44: woodhouse.api.v2.clients.ContainerState
+	(*PullProgress)(nil),            // 45: woodhouse.api.v2.clients.PullProgress
+	(*StreamLogsRequest)(nil),       // 46: woodhouse.api.v2.clients.StreamLogsRequest
+	(*LogLine)(nil),                 // 47: woodhouse.api.v2.clients.LogLine
+	(*ClientFirewallRule)(nil),      // 48: woodhouse.api.v2.clients.ClientFirewallRule
 }
 var file_clients_install_service_proto_depIdxs = []int32{
 	0,  // 0: woodhouse.api.v2.clients.GetEngineStatusResponse.kind:type_name -> woodhouse.api.v2.clients.EngineKind
 	1,  // 1: woodhouse.api.v2.clients.GetFirewallResponse.mode:type_name -> woodhouse.api.v2.clients.FirewallMode
-	37, // 2: woodhouse.api.v2.clients.GetFirewallResponse.rules:type_name -> woodhouse.api.v2.clients.ClientFirewallRule
-	11, // 3: woodhouse.api.v2.clients.GetCatalogueResponse.clients:type_name -> woodhouse.api.v2.clients.CatalogueClient
-	12, // 4: woodhouse.api.v2.clients.CatalogueClient.versions:type_name -> woodhouse.api.v2.clients.CatalogueVersion
-	13, // 5: woodhouse.api.v2.clients.CatalogueVersion.permissions:type_name -> woodhouse.api.v2.clients.ClientPermissions
-	15, // 6: woodhouse.api.v2.clients.ClientPermissions.devices:type_name -> woodhouse.api.v2.clients.DevicePermission
-	14, // 7: woodhouse.api.v2.clients.ClientPermissions.ports:type_name -> woodhouse.api.v2.clients.PortPermission
-	32, // 8: woodhouse.api.v2.clients.InstallResponse.client:type_name -> woodhouse.api.v2.clients.InstalledClient
-	32, // 9: woodhouse.api.v2.clients.ConfigureClientResponse.client:type_name -> woodhouse.api.v2.clients.InstalledClient
+	48, // 2: woodhouse.api.v2.clients.GetFirewallResponse.rules:type_name -> woodhouse.api.v2.clients.ClientFirewallRule
+	13, // 3: woodhouse.api.v2.clients.GetCatalogueResponse.clients:type_name -> woodhouse.api.v2.clients.CatalogueClient
+	14, // 4: woodhouse.api.v2.clients.CatalogueClient.versions:type_name -> woodhouse.api.v2.clients.CatalogueVersion
+	15, // 5: woodhouse.api.v2.clients.CatalogueVersion.permissions:type_name -> woodhouse.api.v2.clients.ClientPermissions
+	17, // 6: woodhouse.api.v2.clients.ClientPermissions.devices:type_name -> woodhouse.api.v2.clients.DevicePermission
+	16, // 7: woodhouse.api.v2.clients.ClientPermissions.ports:type_name -> woodhouse.api.v2.clients.PortPermission
+	34, // 8: woodhouse.api.v2.clients.InstallResponse.client:type_name -> woodhouse.api.v2.clients.InstalledClient
+	34, // 9: woodhouse.api.v2.clients.ConfigureClientResponse.client:type_name -> woodhouse.api.v2.clients.InstalledClient
 	2,  // 10: woodhouse.api.v2.clients.UninstallRequest.data:type_name -> woodhouse.api.v2.clients.DataOnUninstall
-	32, // 11: woodhouse.api.v2.clients.StartClientResponse.client:type_name -> woodhouse.api.v2.clients.InstalledClient
-	32, // 12: woodhouse.api.v2.clients.StopClientResponse.client:type_name -> woodhouse.api.v2.clients.InstalledClient
-	32, // 13: woodhouse.api.v2.clients.RestartClientResponse.client:type_name -> woodhouse.api.v2.clients.InstalledClient
-	32, // 14: woodhouse.api.v2.clients.ListInstalledResponse.clients:type_name -> woodhouse.api.v2.clients.InstalledClient
-	32, // 15: woodhouse.api.v2.clients.WatchInstalledResponse.clients:type_name -> woodhouse.api.v2.clients.InstalledClient
-	13, // 16: woodhouse.api.v2.clients.InstalledClient.permissions:type_name -> woodhouse.api.v2.clients.ClientPermissions
-	33, // 17: woodhouse.api.v2.clients.InstalledClient.state:type_name -> woodhouse.api.v2.clients.ContainerState
-	3,  // 18: woodhouse.api.v2.clients.ContainerState.status:type_name -> woodhouse.api.v2.clients.ContainerStatus
-	34, // 19: woodhouse.api.v2.clients.ContainerState.pull:type_name -> woodhouse.api.v2.clients.PullProgress
-	4,  // 20: woodhouse.api.v2.clients.LogLine.stream:type_name -> woodhouse.api.v2.clients.LogStream
-	5,  // 21: woodhouse.api.v2.clients.ClientInstallService.GetEngineStatus:input_type -> woodhouse.api.v2.clients.GetEngineStatusRequest
-	9,  // 22: woodhouse.api.v2.clients.ClientInstallService.GetCatalogue:input_type -> woodhouse.api.v2.clients.GetCatalogueRequest
-	16, // 23: woodhouse.api.v2.clients.ClientInstallService.Install:input_type -> woodhouse.api.v2.clients.InstallRequest
-	18, // 24: woodhouse.api.v2.clients.ClientInstallService.ConfigureClient:input_type -> woodhouse.api.v2.clients.ConfigureClientRequest
-	20, // 25: woodhouse.api.v2.clients.ClientInstallService.Uninstall:input_type -> woodhouse.api.v2.clients.UninstallRequest
-	22, // 26: woodhouse.api.v2.clients.ClientInstallService.StartClient:input_type -> woodhouse.api.v2.clients.StartClientRequest
-	24, // 27: woodhouse.api.v2.clients.ClientInstallService.StopClient:input_type -> woodhouse.api.v2.clients.StopClientRequest
-	26, // 28: woodhouse.api.v2.clients.ClientInstallService.RestartClient:input_type -> woodhouse.api.v2.clients.RestartClientRequest
-	28, // 29: woodhouse.api.v2.clients.ClientInstallService.ListInstalled:input_type -> woodhouse.api.v2.clients.ListInstalledRequest
-	30, // 30: woodhouse.api.v2.clients.ClientInstallService.WatchInstalled:input_type -> woodhouse.api.v2.clients.WatchInstalledRequest
-	35, // 31: woodhouse.api.v2.clients.ClientInstallService.StreamLogs:input_type -> woodhouse.api.v2.clients.StreamLogsRequest
-	7,  // 32: woodhouse.api.v2.clients.ClientInstallService.GetFirewall:input_type -> woodhouse.api.v2.clients.GetFirewallRequest
-	6,  // 33: woodhouse.api.v2.clients.ClientInstallService.GetEngineStatus:output_type -> woodhouse.api.v2.clients.GetEngineStatusResponse
-	10, // 34: woodhouse.api.v2.clients.ClientInstallService.GetCatalogue:output_type -> woodhouse.api.v2.clients.GetCatalogueResponse
-	17, // 35: woodhouse.api.v2.clients.ClientInstallService.Install:output_type -> woodhouse.api.v2.clients.InstallResponse
-	19, // 36: woodhouse.api.v2.clients.ClientInstallService.ConfigureClient:output_type -> woodhouse.api.v2.clients.ConfigureClientResponse
-	21, // 37: woodhouse.api.v2.clients.ClientInstallService.Uninstall:output_type -> woodhouse.api.v2.clients.UninstallResponse
-	23, // 38: woodhouse.api.v2.clients.ClientInstallService.StartClient:output_type -> woodhouse.api.v2.clients.StartClientResponse
-	25, // 39: woodhouse.api.v2.clients.ClientInstallService.StopClient:output_type -> woodhouse.api.v2.clients.StopClientResponse
-	27, // 40: woodhouse.api.v2.clients.ClientInstallService.RestartClient:output_type -> woodhouse.api.v2.clients.RestartClientResponse
-	29, // 41: woodhouse.api.v2.clients.ClientInstallService.ListInstalled:output_type -> woodhouse.api.v2.clients.ListInstalledResponse
-	31, // 42: woodhouse.api.v2.clients.ClientInstallService.WatchInstalled:output_type -> woodhouse.api.v2.clients.WatchInstalledResponse
-	36, // 43: woodhouse.api.v2.clients.ClientInstallService.StreamLogs:output_type -> woodhouse.api.v2.clients.LogLine
-	8,  // 44: woodhouse.api.v2.clients.ClientInstallService.GetFirewall:output_type -> woodhouse.api.v2.clients.GetFirewallResponse
-	33, // [33:45] is the sub-list for method output_type
-	21, // [21:33] is the sub-list for method input_type
-	21, // [21:21] is the sub-list for extension type_name
-	21, // [21:21] is the sub-list for extension extendee
-	0,  // [0:21] is the sub-list for field type_name
+	34, // 11: woodhouse.api.v2.clients.StartClientResponse.client:type_name -> woodhouse.api.v2.clients.InstalledClient
+	34, // 12: woodhouse.api.v2.clients.StopClientResponse.client:type_name -> woodhouse.api.v2.clients.InstalledClient
+	34, // 13: woodhouse.api.v2.clients.RestartClientResponse.client:type_name -> woodhouse.api.v2.clients.InstalledClient
+	34, // 14: woodhouse.api.v2.clients.ListInstalledResponse.clients:type_name -> woodhouse.api.v2.clients.InstalledClient
+	34, // 15: woodhouse.api.v2.clients.WatchInstalledResponse.clients:type_name -> woodhouse.api.v2.clients.InstalledClient
+	15, // 16: woodhouse.api.v2.clients.InstalledClient.permissions:type_name -> woodhouse.api.v2.clients.ClientPermissions
+	44, // 17: woodhouse.api.v2.clients.InstalledClient.state:type_name -> woodhouse.api.v2.clients.ContainerState
+	35, // 18: woodhouse.api.v2.clients.InstalledClient.update:type_name -> woodhouse.api.v2.clients.ClientUpdate
+	3,  // 19: woodhouse.api.v2.clients.ClientUpdate.state:type_name -> woodhouse.api.v2.clients.UpdateState
+	15, // 20: woodhouse.api.v2.clients.ClientUpdate.available_permissions:type_name -> woodhouse.api.v2.clients.ClientPermissions
+	4,  // 21: woodhouse.api.v2.clients.ClientUpdate.phase:type_name -> woodhouse.api.v2.clients.UpdatePhase
+	45, // 22: woodhouse.api.v2.clients.ClientUpdate.pull:type_name -> woodhouse.api.v2.clients.PullProgress
+	34, // 23: woodhouse.api.v2.clients.UpdateResponse.client:type_name -> woodhouse.api.v2.clients.InstalledClient
+	34, // 24: woodhouse.api.v2.clients.RollbackResponse.client:type_name -> woodhouse.api.v2.clients.InstalledClient
+	34, // 25: woodhouse.api.v2.clients.SetAutoUpdateResponse.client:type_name -> woodhouse.api.v2.clients.InstalledClient
+	34, // 26: woodhouse.api.v2.clients.DismissUpdateResponse.client:type_name -> woodhouse.api.v2.clients.InstalledClient
+	5,  // 27: woodhouse.api.v2.clients.ContainerState.status:type_name -> woodhouse.api.v2.clients.ContainerStatus
+	45, // 28: woodhouse.api.v2.clients.ContainerState.pull:type_name -> woodhouse.api.v2.clients.PullProgress
+	6,  // 29: woodhouse.api.v2.clients.LogLine.stream:type_name -> woodhouse.api.v2.clients.LogStream
+	7,  // 30: woodhouse.api.v2.clients.ClientInstallService.GetEngineStatus:input_type -> woodhouse.api.v2.clients.GetEngineStatusRequest
+	11, // 31: woodhouse.api.v2.clients.ClientInstallService.GetCatalogue:input_type -> woodhouse.api.v2.clients.GetCatalogueRequest
+	18, // 32: woodhouse.api.v2.clients.ClientInstallService.Install:input_type -> woodhouse.api.v2.clients.InstallRequest
+	20, // 33: woodhouse.api.v2.clients.ClientInstallService.ConfigureClient:input_type -> woodhouse.api.v2.clients.ConfigureClientRequest
+	22, // 34: woodhouse.api.v2.clients.ClientInstallService.Uninstall:input_type -> woodhouse.api.v2.clients.UninstallRequest
+	24, // 35: woodhouse.api.v2.clients.ClientInstallService.StartClient:input_type -> woodhouse.api.v2.clients.StartClientRequest
+	26, // 36: woodhouse.api.v2.clients.ClientInstallService.StopClient:input_type -> woodhouse.api.v2.clients.StopClientRequest
+	28, // 37: woodhouse.api.v2.clients.ClientInstallService.RestartClient:input_type -> woodhouse.api.v2.clients.RestartClientRequest
+	30, // 38: woodhouse.api.v2.clients.ClientInstallService.ListInstalled:input_type -> woodhouse.api.v2.clients.ListInstalledRequest
+	32, // 39: woodhouse.api.v2.clients.ClientInstallService.WatchInstalled:input_type -> woodhouse.api.v2.clients.WatchInstalledRequest
+	36, // 40: woodhouse.api.v2.clients.ClientInstallService.Update:input_type -> woodhouse.api.v2.clients.UpdateRequest
+	38, // 41: woodhouse.api.v2.clients.ClientInstallService.Rollback:input_type -> woodhouse.api.v2.clients.RollbackRequest
+	40, // 42: woodhouse.api.v2.clients.ClientInstallService.SetAutoUpdate:input_type -> woodhouse.api.v2.clients.SetAutoUpdateRequest
+	42, // 43: woodhouse.api.v2.clients.ClientInstallService.DismissUpdate:input_type -> woodhouse.api.v2.clients.DismissUpdateRequest
+	46, // 44: woodhouse.api.v2.clients.ClientInstallService.StreamLogs:input_type -> woodhouse.api.v2.clients.StreamLogsRequest
+	9,  // 45: woodhouse.api.v2.clients.ClientInstallService.GetFirewall:input_type -> woodhouse.api.v2.clients.GetFirewallRequest
+	8,  // 46: woodhouse.api.v2.clients.ClientInstallService.GetEngineStatus:output_type -> woodhouse.api.v2.clients.GetEngineStatusResponse
+	12, // 47: woodhouse.api.v2.clients.ClientInstallService.GetCatalogue:output_type -> woodhouse.api.v2.clients.GetCatalogueResponse
+	19, // 48: woodhouse.api.v2.clients.ClientInstallService.Install:output_type -> woodhouse.api.v2.clients.InstallResponse
+	21, // 49: woodhouse.api.v2.clients.ClientInstallService.ConfigureClient:output_type -> woodhouse.api.v2.clients.ConfigureClientResponse
+	23, // 50: woodhouse.api.v2.clients.ClientInstallService.Uninstall:output_type -> woodhouse.api.v2.clients.UninstallResponse
+	25, // 51: woodhouse.api.v2.clients.ClientInstallService.StartClient:output_type -> woodhouse.api.v2.clients.StartClientResponse
+	27, // 52: woodhouse.api.v2.clients.ClientInstallService.StopClient:output_type -> woodhouse.api.v2.clients.StopClientResponse
+	29, // 53: woodhouse.api.v2.clients.ClientInstallService.RestartClient:output_type -> woodhouse.api.v2.clients.RestartClientResponse
+	31, // 54: woodhouse.api.v2.clients.ClientInstallService.ListInstalled:output_type -> woodhouse.api.v2.clients.ListInstalledResponse
+	33, // 55: woodhouse.api.v2.clients.ClientInstallService.WatchInstalled:output_type -> woodhouse.api.v2.clients.WatchInstalledResponse
+	37, // 56: woodhouse.api.v2.clients.ClientInstallService.Update:output_type -> woodhouse.api.v2.clients.UpdateResponse
+	39, // 57: woodhouse.api.v2.clients.ClientInstallService.Rollback:output_type -> woodhouse.api.v2.clients.RollbackResponse
+	41, // 58: woodhouse.api.v2.clients.ClientInstallService.SetAutoUpdate:output_type -> woodhouse.api.v2.clients.SetAutoUpdateResponse
+	43, // 59: woodhouse.api.v2.clients.ClientInstallService.DismissUpdate:output_type -> woodhouse.api.v2.clients.DismissUpdateResponse
+	47, // 60: woodhouse.api.v2.clients.ClientInstallService.StreamLogs:output_type -> woodhouse.api.v2.clients.LogLine
+	10, // 61: woodhouse.api.v2.clients.ClientInstallService.GetFirewall:output_type -> woodhouse.api.v2.clients.GetFirewallResponse
+	46, // [46:62] is the sub-list for method output_type
+	30, // [30:46] is the sub-list for method input_type
+	30, // [30:30] is the sub-list for extension type_name
+	30, // [30:30] is the sub-list for extension extendee
+	0,  // [0:30] is the sub-list for field type_name
 }
 
 func init() { file_clients_install_service_proto_init() }
@@ -2564,8 +3477,8 @@ func file_clients_install_service_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_clients_install_service_proto_rawDesc), len(file_clients_install_service_proto_rawDesc)),
-			NumEnums:      5,
-			NumMessages:   32,
+			NumEnums:      7,
+			NumMessages:   41,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
