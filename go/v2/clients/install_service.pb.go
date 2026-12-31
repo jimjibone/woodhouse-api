@@ -911,8 +911,10 @@ type CatalogueVersion struct {
 	Permissions        *ClientPermissions     `protobuf:"bytes,8,opt,name=permissions,proto3" json:"permissions,omitempty"`
 	// JSON Schema text describing the client's config, rendered by UIs.
 	ConfigSchemaJson string `protobuf:"bytes,9,opt,name=config_schema_json,json=configSchemaJson,proto3" json:"config_schema_json,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// Helper containers installed with the client.
+	Companions    []*Companion `protobuf:"bytes,10,rep,name=companions,proto3" json:"companions,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *CatalogueVersion) Reset() {
@@ -1008,6 +1010,159 @@ func (x *CatalogueVersion) GetConfigSchemaJson() string {
 	return ""
 }
 
+func (x *CatalogueVersion) GetCompanions() []*Companion {
+	if x != nil {
+		return x.Companions
+	}
+	return nil
+}
+
+// Companion is a helper container (e.g. zigbee2mqtt) that core runs next to
+// a client, on a private network of their own. Installing or updating the
+// client grants the permissions of the companions its config turns on.
+type Companion struct {
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	Id          string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`       // Unique within the client.
+	Image       string                 `protobuf:"bytes,2,opt,name=image,proto3" json:"image,omitempty"` // Image reference pinned by digest.
+	Permissions *ClientPermissions     `protobuf:"bytes,3,opt,name=permissions,proto3" json:"permissions,omitempty"`
+	// The companion runs when the client's config has this value for this
+	// key, counting the schema's default for a key that is not set. An empty
+	// key means it always runs.
+	EnabledWhenKey   string `protobuf:"bytes,4,opt,name=enabled_when_key,json=enabledWhenKey,proto3" json:"enabled_when_key,omitempty"`
+	EnabledWhenValue string `protobuf:"bytes,5,opt,name=enabled_when_value,json=enabledWhenValue,proto3" json:"enabled_when_value,omitempty"`
+	// The name of the companion's web UI; empty if it has none.
+	WebUi         string `protobuf:"bytes,6,opt,name=web_ui,json=webUi,proto3" json:"web_ui,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Companion) Reset() {
+	*x = Companion{}
+	mi := &file_clients_install_service_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Companion) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Companion) ProtoMessage() {}
+
+func (x *Companion) ProtoReflect() protoreflect.Message {
+	mi := &file_clients_install_service_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Companion.ProtoReflect.Descriptor instead.
+func (*Companion) Descriptor() ([]byte, []int) {
+	return file_clients_install_service_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *Companion) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *Companion) GetImage() string {
+	if x != nil {
+		return x.Image
+	}
+	return ""
+}
+
+func (x *Companion) GetPermissions() *ClientPermissions {
+	if x != nil {
+		return x.Permissions
+	}
+	return nil
+}
+
+func (x *Companion) GetEnabledWhenKey() string {
+	if x != nil {
+		return x.EnabledWhenKey
+	}
+	return ""
+}
+
+func (x *Companion) GetEnabledWhenValue() string {
+	if x != nil {
+		return x.EnabledWhenValue
+	}
+	return ""
+}
+
+func (x *Companion) GetWebUi() string {
+	if x != nil {
+		return x.WebUi
+	}
+	return ""
+}
+
+// CompanionDevices are the host device paths for one companion.
+type CompanionDevices struct {
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	CompanionId string                 `protobuf:"bytes,1,opt,name=companion_id,json=companionId,proto3" json:"companion_id,omitempty"`
+	// For the companion's device permissions, in manifest order. A path under
+	// /dev/serial/by-id keeps working when the device gets another number.
+	DevicePaths   []string `protobuf:"bytes,2,rep,name=device_paths,json=devicePaths,proto3" json:"device_paths,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CompanionDevices) Reset() {
+	*x = CompanionDevices{}
+	mi := &file_clients_install_service_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CompanionDevices) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CompanionDevices) ProtoMessage() {}
+
+func (x *CompanionDevices) ProtoReflect() protoreflect.Message {
+	mi := &file_clients_install_service_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CompanionDevices.ProtoReflect.Descriptor instead.
+func (*CompanionDevices) Descriptor() ([]byte, []int) {
+	return file_clients_install_service_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *CompanionDevices) GetCompanionId() string {
+	if x != nil {
+		return x.CompanionId
+	}
+	return ""
+}
+
+func (x *CompanionDevices) GetDevicePaths() []string {
+	if x != nil {
+		return x.DevicePaths
+	}
+	return nil
+}
+
 type ClientPermissions struct {
 	state   protoimpl.MessageState `protogen:"open.v1"`
 	Network string                 `protobuf:"bytes,1,opt,name=network,proto3" json:"network,omitempty"` // "none", "outbound" or "host".
@@ -1021,7 +1176,7 @@ type ClientPermissions struct {
 
 func (x *ClientPermissions) Reset() {
 	*x = ClientPermissions{}
-	mi := &file_clients_install_service_proto_msgTypes[8]
+	mi := &file_clients_install_service_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1033,7 +1188,7 @@ func (x *ClientPermissions) String() string {
 func (*ClientPermissions) ProtoMessage() {}
 
 func (x *ClientPermissions) ProtoReflect() protoreflect.Message {
-	mi := &file_clients_install_service_proto_msgTypes[8]
+	mi := &file_clients_install_service_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1046,7 +1201,7 @@ func (x *ClientPermissions) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClientPermissions.ProtoReflect.Descriptor instead.
 func (*ClientPermissions) Descriptor() ([]byte, []int) {
-	return file_clients_install_service_proto_rawDescGZIP(), []int{8}
+	return file_clients_install_service_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *ClientPermissions) GetNetwork() string {
@@ -1081,7 +1236,7 @@ type PortPermission struct {
 
 func (x *PortPermission) Reset() {
 	*x = PortPermission{}
-	mi := &file_clients_install_service_proto_msgTypes[9]
+	mi := &file_clients_install_service_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1093,7 +1248,7 @@ func (x *PortPermission) String() string {
 func (*PortPermission) ProtoMessage() {}
 
 func (x *PortPermission) ProtoReflect() protoreflect.Message {
-	mi := &file_clients_install_service_proto_msgTypes[9]
+	mi := &file_clients_install_service_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1106,7 +1261,7 @@ func (x *PortPermission) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PortPermission.ProtoReflect.Descriptor instead.
 func (*PortPermission) Descriptor() ([]byte, []int) {
-	return file_clients_install_service_proto_rawDescGZIP(), []int{9}
+	return file_clients_install_service_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *PortPermission) GetProtocol() string {
@@ -1140,7 +1295,7 @@ type DevicePermission struct {
 
 func (x *DevicePermission) Reset() {
 	*x = DevicePermission{}
-	mi := &file_clients_install_service_proto_msgTypes[10]
+	mi := &file_clients_install_service_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1152,7 +1307,7 @@ func (x *DevicePermission) String() string {
 func (*DevicePermission) ProtoMessage() {}
 
 func (x *DevicePermission) ProtoReflect() protoreflect.Message {
-	mi := &file_clients_install_service_proto_msgTypes[10]
+	mi := &file_clients_install_service_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1165,7 +1320,7 @@ func (x *DevicePermission) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DevicePermission.ProtoReflect.Descriptor instead.
 func (*DevicePermission) Descriptor() ([]byte, []int) {
-	return file_clients_install_service_proto_rawDescGZIP(), []int{10}
+	return file_clients_install_service_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *DevicePermission) GetKind() string {
@@ -1202,13 +1357,16 @@ type InstallRequest struct {
 	// the old process loses access. Left empty, an existing paired client
 	// with the same id makes the install fail with ALREADY_EXISTS.
 	WoodhouseClientId string `protobuf:"bytes,6,opt,name=woodhouse_client_id,json=woodhouseClientId,proto3" json:"woodhouse_client_id,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// Device paths of the companions. Required for each companion that has
+	// devices and that the config turns on.
+	CompanionDevices []*CompanionDevices `protobuf:"bytes,7,rep,name=companion_devices,json=companionDevices,proto3" json:"companion_devices,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *InstallRequest) Reset() {
 	*x = InstallRequest{}
-	mi := &file_clients_install_service_proto_msgTypes[11]
+	mi := &file_clients_install_service_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1220,7 +1378,7 @@ func (x *InstallRequest) String() string {
 func (*InstallRequest) ProtoMessage() {}
 
 func (x *InstallRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_clients_install_service_proto_msgTypes[11]
+	mi := &file_clients_install_service_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1233,7 +1391,7 @@ func (x *InstallRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InstallRequest.ProtoReflect.Descriptor instead.
 func (*InstallRequest) Descriptor() ([]byte, []int) {
-	return file_clients_install_service_proto_rawDescGZIP(), []int{11}
+	return file_clients_install_service_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *InstallRequest) GetClientId() string {
@@ -1278,6 +1436,13 @@ func (x *InstallRequest) GetWoodhouseClientId() string {
 	return ""
 }
 
+func (x *InstallRequest) GetCompanionDevices() []*CompanionDevices {
+	if x != nil {
+		return x.CompanionDevices
+	}
+	return nil
+}
+
 type InstallResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Client        *InstalledClient       `protobuf:"bytes,1,opt,name=client,proto3" json:"client,omitempty"`
@@ -1287,7 +1452,7 @@ type InstallResponse struct {
 
 func (x *InstallResponse) Reset() {
 	*x = InstallResponse{}
-	mi := &file_clients_install_service_proto_msgTypes[12]
+	mi := &file_clients_install_service_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1299,7 +1464,7 @@ func (x *InstallResponse) String() string {
 func (*InstallResponse) ProtoMessage() {}
 
 func (x *InstallResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_clients_install_service_proto_msgTypes[12]
+	mi := &file_clients_install_service_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1312,7 +1477,7 @@ func (x *InstallResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InstallResponse.ProtoReflect.Descriptor instead.
 func (*InstallResponse) Descriptor() ([]byte, []int) {
-	return file_clients_install_service_proto_rawDescGZIP(), []int{12}
+	return file_clients_install_service_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *InstallResponse) GetClient() *InstalledClient {
@@ -1330,14 +1495,20 @@ type ConfigureClientRequest struct {
 	ConfigJson string `protobuf:"bytes,2,opt,name=config_json,json=configJson,proto3" json:"config_json,omitempty"`
 	// Host device paths for the granted device permissions, in manifest
 	// order.
-	DevicePaths   []string `protobuf:"bytes,3,rep,name=device_paths,json=devicePaths,proto3" json:"device_paths,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	DevicePaths []string `protobuf:"bytes,3,rep,name=device_paths,json=devicePaths,proto3" json:"device_paths,omitempty"`
+	// Device paths of the companions. A companion left out keeps its paths.
+	CompanionDevices []*CompanionDevices `protobuf:"bytes,4,rep,name=companion_devices,json=companionDevices,proto3" json:"companion_devices,omitempty"`
+	// Must be true if the new config turns on a companion, i.e. the caller
+	// confirms it showed the companion's permissions. Otherwise ignored.
+	// Without it such a change is refused with FAILED_PRECONDITION.
+	AcceptPermissions bool `protobuf:"varint,5,opt,name=accept_permissions,json=acceptPermissions,proto3" json:"accept_permissions,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *ConfigureClientRequest) Reset() {
 	*x = ConfigureClientRequest{}
-	mi := &file_clients_install_service_proto_msgTypes[13]
+	mi := &file_clients_install_service_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1349,7 +1520,7 @@ func (x *ConfigureClientRequest) String() string {
 func (*ConfigureClientRequest) ProtoMessage() {}
 
 func (x *ConfigureClientRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_clients_install_service_proto_msgTypes[13]
+	mi := &file_clients_install_service_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1362,7 +1533,7 @@ func (x *ConfigureClientRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConfigureClientRequest.ProtoReflect.Descriptor instead.
 func (*ConfigureClientRequest) Descriptor() ([]byte, []int) {
-	return file_clients_install_service_proto_rawDescGZIP(), []int{13}
+	return file_clients_install_service_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *ConfigureClientRequest) GetClientId() string {
@@ -1386,6 +1557,20 @@ func (x *ConfigureClientRequest) GetDevicePaths() []string {
 	return nil
 }
 
+func (x *ConfigureClientRequest) GetCompanionDevices() []*CompanionDevices {
+	if x != nil {
+		return x.CompanionDevices
+	}
+	return nil
+}
+
+func (x *ConfigureClientRequest) GetAcceptPermissions() bool {
+	if x != nil {
+		return x.AcceptPermissions
+	}
+	return false
+}
+
 type ConfigureClientResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Client        *InstalledClient       `protobuf:"bytes,1,opt,name=client,proto3" json:"client,omitempty"`
@@ -1395,7 +1580,7 @@ type ConfigureClientResponse struct {
 
 func (x *ConfigureClientResponse) Reset() {
 	*x = ConfigureClientResponse{}
-	mi := &file_clients_install_service_proto_msgTypes[14]
+	mi := &file_clients_install_service_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1407,7 +1592,7 @@ func (x *ConfigureClientResponse) String() string {
 func (*ConfigureClientResponse) ProtoMessage() {}
 
 func (x *ConfigureClientResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_clients_install_service_proto_msgTypes[14]
+	mi := &file_clients_install_service_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1420,7 +1605,7 @@ func (x *ConfigureClientResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConfigureClientResponse.ProtoReflect.Descriptor instead.
 func (*ConfigureClientResponse) Descriptor() ([]byte, []int) {
-	return file_clients_install_service_proto_rawDescGZIP(), []int{14}
+	return file_clients_install_service_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *ConfigureClientResponse) GetClient() *InstalledClient {
@@ -1441,7 +1626,7 @@ type UninstallRequest struct {
 
 func (x *UninstallRequest) Reset() {
 	*x = UninstallRequest{}
-	mi := &file_clients_install_service_proto_msgTypes[15]
+	mi := &file_clients_install_service_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1453,7 +1638,7 @@ func (x *UninstallRequest) String() string {
 func (*UninstallRequest) ProtoMessage() {}
 
 func (x *UninstallRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_clients_install_service_proto_msgTypes[15]
+	mi := &file_clients_install_service_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1466,7 +1651,7 @@ func (x *UninstallRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UninstallRequest.ProtoReflect.Descriptor instead.
 func (*UninstallRequest) Descriptor() ([]byte, []int) {
-	return file_clients_install_service_proto_rawDescGZIP(), []int{15}
+	return file_clients_install_service_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *UninstallRequest) GetClientId() string {
@@ -1491,7 +1676,7 @@ type UninstallResponse struct {
 
 func (x *UninstallResponse) Reset() {
 	*x = UninstallResponse{}
-	mi := &file_clients_install_service_proto_msgTypes[16]
+	mi := &file_clients_install_service_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1503,7 +1688,7 @@ func (x *UninstallResponse) String() string {
 func (*UninstallResponse) ProtoMessage() {}
 
 func (x *UninstallResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_clients_install_service_proto_msgTypes[16]
+	mi := &file_clients_install_service_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1516,7 +1701,7 @@ func (x *UninstallResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UninstallResponse.ProtoReflect.Descriptor instead.
 func (*UninstallResponse) Descriptor() ([]byte, []int) {
-	return file_clients_install_service_proto_rawDescGZIP(), []int{16}
+	return file_clients_install_service_proto_rawDescGZIP(), []int{18}
 }
 
 type StartClientRequest struct {
@@ -1528,7 +1713,7 @@ type StartClientRequest struct {
 
 func (x *StartClientRequest) Reset() {
 	*x = StartClientRequest{}
-	mi := &file_clients_install_service_proto_msgTypes[17]
+	mi := &file_clients_install_service_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1540,7 +1725,7 @@ func (x *StartClientRequest) String() string {
 func (*StartClientRequest) ProtoMessage() {}
 
 func (x *StartClientRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_clients_install_service_proto_msgTypes[17]
+	mi := &file_clients_install_service_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1553,7 +1738,7 @@ func (x *StartClientRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StartClientRequest.ProtoReflect.Descriptor instead.
 func (*StartClientRequest) Descriptor() ([]byte, []int) {
-	return file_clients_install_service_proto_rawDescGZIP(), []int{17}
+	return file_clients_install_service_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *StartClientRequest) GetClientId() string {
@@ -1572,7 +1757,7 @@ type StartClientResponse struct {
 
 func (x *StartClientResponse) Reset() {
 	*x = StartClientResponse{}
-	mi := &file_clients_install_service_proto_msgTypes[18]
+	mi := &file_clients_install_service_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1584,7 +1769,7 @@ func (x *StartClientResponse) String() string {
 func (*StartClientResponse) ProtoMessage() {}
 
 func (x *StartClientResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_clients_install_service_proto_msgTypes[18]
+	mi := &file_clients_install_service_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1597,7 +1782,7 @@ func (x *StartClientResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StartClientResponse.ProtoReflect.Descriptor instead.
 func (*StartClientResponse) Descriptor() ([]byte, []int) {
-	return file_clients_install_service_proto_rawDescGZIP(), []int{18}
+	return file_clients_install_service_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *StartClientResponse) GetClient() *InstalledClient {
@@ -1616,7 +1801,7 @@ type StopClientRequest struct {
 
 func (x *StopClientRequest) Reset() {
 	*x = StopClientRequest{}
-	mi := &file_clients_install_service_proto_msgTypes[19]
+	mi := &file_clients_install_service_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1628,7 +1813,7 @@ func (x *StopClientRequest) String() string {
 func (*StopClientRequest) ProtoMessage() {}
 
 func (x *StopClientRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_clients_install_service_proto_msgTypes[19]
+	mi := &file_clients_install_service_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1641,7 +1826,7 @@ func (x *StopClientRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StopClientRequest.ProtoReflect.Descriptor instead.
 func (*StopClientRequest) Descriptor() ([]byte, []int) {
-	return file_clients_install_service_proto_rawDescGZIP(), []int{19}
+	return file_clients_install_service_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *StopClientRequest) GetClientId() string {
@@ -1660,7 +1845,7 @@ type StopClientResponse struct {
 
 func (x *StopClientResponse) Reset() {
 	*x = StopClientResponse{}
-	mi := &file_clients_install_service_proto_msgTypes[20]
+	mi := &file_clients_install_service_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1672,7 +1857,7 @@ func (x *StopClientResponse) String() string {
 func (*StopClientResponse) ProtoMessage() {}
 
 func (x *StopClientResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_clients_install_service_proto_msgTypes[20]
+	mi := &file_clients_install_service_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1685,7 +1870,7 @@ func (x *StopClientResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StopClientResponse.ProtoReflect.Descriptor instead.
 func (*StopClientResponse) Descriptor() ([]byte, []int) {
-	return file_clients_install_service_proto_rawDescGZIP(), []int{20}
+	return file_clients_install_service_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *StopClientResponse) GetClient() *InstalledClient {
@@ -1704,7 +1889,7 @@ type RestartClientRequest struct {
 
 func (x *RestartClientRequest) Reset() {
 	*x = RestartClientRequest{}
-	mi := &file_clients_install_service_proto_msgTypes[21]
+	mi := &file_clients_install_service_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1716,7 +1901,7 @@ func (x *RestartClientRequest) String() string {
 func (*RestartClientRequest) ProtoMessage() {}
 
 func (x *RestartClientRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_clients_install_service_proto_msgTypes[21]
+	mi := &file_clients_install_service_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1729,7 +1914,7 @@ func (x *RestartClientRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RestartClientRequest.ProtoReflect.Descriptor instead.
 func (*RestartClientRequest) Descriptor() ([]byte, []int) {
-	return file_clients_install_service_proto_rawDescGZIP(), []int{21}
+	return file_clients_install_service_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *RestartClientRequest) GetClientId() string {
@@ -1748,7 +1933,7 @@ type RestartClientResponse struct {
 
 func (x *RestartClientResponse) Reset() {
 	*x = RestartClientResponse{}
-	mi := &file_clients_install_service_proto_msgTypes[22]
+	mi := &file_clients_install_service_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1760,7 +1945,7 @@ func (x *RestartClientResponse) String() string {
 func (*RestartClientResponse) ProtoMessage() {}
 
 func (x *RestartClientResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_clients_install_service_proto_msgTypes[22]
+	mi := &file_clients_install_service_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1773,7 +1958,7 @@ func (x *RestartClientResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RestartClientResponse.ProtoReflect.Descriptor instead.
 func (*RestartClientResponse) Descriptor() ([]byte, []int) {
-	return file_clients_install_service_proto_rawDescGZIP(), []int{22}
+	return file_clients_install_service_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *RestartClientResponse) GetClient() *InstalledClient {
@@ -1791,7 +1976,7 @@ type ListInstalledRequest struct {
 
 func (x *ListInstalledRequest) Reset() {
 	*x = ListInstalledRequest{}
-	mi := &file_clients_install_service_proto_msgTypes[23]
+	mi := &file_clients_install_service_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1803,7 +1988,7 @@ func (x *ListInstalledRequest) String() string {
 func (*ListInstalledRequest) ProtoMessage() {}
 
 func (x *ListInstalledRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_clients_install_service_proto_msgTypes[23]
+	mi := &file_clients_install_service_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1816,7 +2001,7 @@ func (x *ListInstalledRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListInstalledRequest.ProtoReflect.Descriptor instead.
 func (*ListInstalledRequest) Descriptor() ([]byte, []int) {
-	return file_clients_install_service_proto_rawDescGZIP(), []int{23}
+	return file_clients_install_service_proto_rawDescGZIP(), []int{25}
 }
 
 type ListInstalledResponse struct {
@@ -1828,7 +2013,7 @@ type ListInstalledResponse struct {
 
 func (x *ListInstalledResponse) Reset() {
 	*x = ListInstalledResponse{}
-	mi := &file_clients_install_service_proto_msgTypes[24]
+	mi := &file_clients_install_service_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1840,7 +2025,7 @@ func (x *ListInstalledResponse) String() string {
 func (*ListInstalledResponse) ProtoMessage() {}
 
 func (x *ListInstalledResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_clients_install_service_proto_msgTypes[24]
+	mi := &file_clients_install_service_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1853,7 +2038,7 @@ func (x *ListInstalledResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListInstalledResponse.ProtoReflect.Descriptor instead.
 func (*ListInstalledResponse) Descriptor() ([]byte, []int) {
-	return file_clients_install_service_proto_rawDescGZIP(), []int{24}
+	return file_clients_install_service_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *ListInstalledResponse) GetClients() []*InstalledClient {
@@ -1871,7 +2056,7 @@ type WatchInstalledRequest struct {
 
 func (x *WatchInstalledRequest) Reset() {
 	*x = WatchInstalledRequest{}
-	mi := &file_clients_install_service_proto_msgTypes[25]
+	mi := &file_clients_install_service_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1883,7 +2068,7 @@ func (x *WatchInstalledRequest) String() string {
 func (*WatchInstalledRequest) ProtoMessage() {}
 
 func (x *WatchInstalledRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_clients_install_service_proto_msgTypes[25]
+	mi := &file_clients_install_service_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1896,7 +2081,7 @@ func (x *WatchInstalledRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WatchInstalledRequest.ProtoReflect.Descriptor instead.
 func (*WatchInstalledRequest) Descriptor() ([]byte, []int) {
-	return file_clients_install_service_proto_rawDescGZIP(), []int{25}
+	return file_clients_install_service_proto_rawDescGZIP(), []int{27}
 }
 
 type WatchInstalledResponse struct {
@@ -1913,7 +2098,7 @@ type WatchInstalledResponse struct {
 
 func (x *WatchInstalledResponse) Reset() {
 	*x = WatchInstalledResponse{}
-	mi := &file_clients_install_service_proto_msgTypes[26]
+	mi := &file_clients_install_service_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1925,7 +2110,7 @@ func (x *WatchInstalledResponse) String() string {
 func (*WatchInstalledResponse) ProtoMessage() {}
 
 func (x *WatchInstalledResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_clients_install_service_proto_msgTypes[26]
+	mi := &file_clients_install_service_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1938,7 +2123,7 @@ func (x *WatchInstalledResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WatchInstalledResponse.ProtoReflect.Descriptor instead.
 func (*WatchInstalledResponse) Descriptor() ([]byte, []int) {
-	return file_clients_install_service_proto_rawDescGZIP(), []int{26}
+	return file_clients_install_service_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *WatchInstalledResponse) GetClients() []*InstalledClient {
@@ -1973,14 +2158,16 @@ type InstalledClient struct {
 	// install set another.
 	WoodhouseClientId string `protobuf:"bytes,13,opt,name=woodhouse_client_id,json=woodhouseClientId,proto3" json:"woodhouse_client_id,omitempty"`
 	// Update status; always set.
-	Update        *ClientUpdate `protobuf:"bytes,14,opt,name=update,proto3" json:"update,omitempty"`
+	Update *ClientUpdate `protobuf:"bytes,14,opt,name=update,proto3" json:"update,omitempty"`
+	// The companions of the installed version, turned on or not.
+	Companions    []*InstalledCompanion `protobuf:"bytes,15,rep,name=companions,proto3" json:"companions,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *InstalledClient) Reset() {
 	*x = InstalledClient{}
-	mi := &file_clients_install_service_proto_msgTypes[27]
+	mi := &file_clients_install_service_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1992,7 +2179,7 @@ func (x *InstalledClient) String() string {
 func (*InstalledClient) ProtoMessage() {}
 
 func (x *InstalledClient) ProtoReflect() protoreflect.Message {
-	mi := &file_clients_install_service_proto_msgTypes[27]
+	mi := &file_clients_install_service_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2005,7 +2192,7 @@ func (x *InstalledClient) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InstalledClient.ProtoReflect.Descriptor instead.
 func (*InstalledClient) Descriptor() ([]byte, []int) {
-	return file_clients_install_service_proto_rawDescGZIP(), []int{27}
+	return file_clients_install_service_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *InstalledClient) GetClientId() string {
@@ -2106,6 +2293,85 @@ func (x *InstalledClient) GetUpdate() *ClientUpdate {
 	return nil
 }
 
+func (x *InstalledClient) GetCompanions() []*InstalledCompanion {
+	if x != nil {
+		return x.Companions
+	}
+	return nil
+}
+
+type InstalledCompanion struct {
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Companion *Companion             `protobuf:"bytes,1,opt,name=companion,proto3" json:"companion,omitempty"`
+	// The client's config turns it on.
+	Enabled bool `protobuf:"varint,2,opt,name=enabled,proto3" json:"enabled,omitempty"`
+	// One path per device permission, in manifest order; empty where none
+	// has been given.
+	DevicePaths []string `protobuf:"bytes,3,rep,name=device_paths,json=devicePaths,proto3" json:"device_paths,omitempty"`
+	// Its container. Unset while not enabled.
+	State         *ContainerState `protobuf:"bytes,4,opt,name=state,proto3" json:"state,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *InstalledCompanion) Reset() {
+	*x = InstalledCompanion{}
+	mi := &file_clients_install_service_proto_msgTypes[30]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *InstalledCompanion) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*InstalledCompanion) ProtoMessage() {}
+
+func (x *InstalledCompanion) ProtoReflect() protoreflect.Message {
+	mi := &file_clients_install_service_proto_msgTypes[30]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use InstalledCompanion.ProtoReflect.Descriptor instead.
+func (*InstalledCompanion) Descriptor() ([]byte, []int) {
+	return file_clients_install_service_proto_rawDescGZIP(), []int{30}
+}
+
+func (x *InstalledCompanion) GetCompanion() *Companion {
+	if x != nil {
+		return x.Companion
+	}
+	return nil
+}
+
+func (x *InstalledCompanion) GetEnabled() bool {
+	if x != nil {
+		return x.Enabled
+	}
+	return false
+}
+
+func (x *InstalledCompanion) GetDevicePaths() []string {
+	if x != nil {
+		return x.DevicePaths
+	}
+	return nil
+}
+
+func (x *InstalledCompanion) GetState() *ContainerState {
+	if x != nil {
+		return x.State
+	}
+	return nil
+}
+
 // ClientUpdate is the update status of an installed client.
 type ClientUpdate struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -2124,6 +2390,7 @@ type ClientUpdate struct {
 	// or no data snapshot being possible.
 	ApprovalReasons []string `protobuf:"bytes,6,rep,name=approval_reasons,json=approvalReasons,proto3" json:"approval_reasons,omitempty"`
 	// Update must be given device_paths for the available version's devices.
+	// This does not cover companions; see available_companions.
 	NeedsDevicePaths bool `protobuf:"varint,7,opt,name=needs_device_paths,json=needsDevicePaths,proto3" json:"needs_device_paths,omitempty"`
 	// The current config does not validate against the available version's
 	// config schema; Update must be given a new config_json. Details in
@@ -2161,14 +2428,18 @@ type ClientUpdate struct {
 	CanRollback bool `protobuf:"varint,22,opt,name=can_rollback,json=canRollback,proto3" json:"can_rollback,omitempty"`
 	// When the next update window opens (or, within one, now); zero if no
 	// update is scheduled.
-	NextWindowMs  int64 `protobuf:"zigzag64,23,opt,name=next_window_ms,json=nextWindowMs,proto3" json:"next_window_ms,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	NextWindowMs int64 `protobuf:"zigzag64,23,opt,name=next_window_ms,json=nextWindowMs,proto3" json:"next_window_ms,omitempty"`
+	// The companions of the available version. enabled and device_paths are
+	// what they would be with the current config and paths: an enabled one
+	// with an empty path must be given companion_devices. state is unset.
+	AvailableCompanions []*InstalledCompanion `protobuf:"bytes,24,rep,name=available_companions,json=availableCompanions,proto3" json:"available_companions,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *ClientUpdate) Reset() {
 	*x = ClientUpdate{}
-	mi := &file_clients_install_service_proto_msgTypes[28]
+	mi := &file_clients_install_service_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2180,7 +2451,7 @@ func (x *ClientUpdate) String() string {
 func (*ClientUpdate) ProtoMessage() {}
 
 func (x *ClientUpdate) ProtoReflect() protoreflect.Message {
-	mi := &file_clients_install_service_proto_msgTypes[28]
+	mi := &file_clients_install_service_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2193,7 +2464,7 @@ func (x *ClientUpdate) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClientUpdate.ProtoReflect.Descriptor instead.
 func (*ClientUpdate) Descriptor() ([]byte, []int) {
-	return file_clients_install_service_proto_rawDescGZIP(), []int{28}
+	return file_clients_install_service_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *ClientUpdate) GetState() UpdateState {
@@ -2357,13 +2628,21 @@ func (x *ClientUpdate) GetNextWindowMs() int64 {
 	return 0
 }
 
+func (x *ClientUpdate) GetAvailableCompanions() []*InstalledCompanion {
+	if x != nil {
+		return x.AvailableCompanions
+	}
+	return nil
+}
+
 type UpdateRequest struct {
 	state    protoimpl.MessageState `protogen:"open.v1"`
 	ClientId string                 `protobuf:"bytes,1,opt,name=client_id,json=clientId,proto3" json:"client_id,omitempty"`
 	// Empty means the newest offered version (ClientUpdate.available_version).
 	Version string `protobuf:"bytes,2,opt,name=version,proto3" json:"version,omitempty"`
-	// Must be true if the update needs approval (see ClientUpdate), i.e. the
-	// caller confirms it showed the permission increase. Ignored otherwise.
+	// Must be true if the update needs approval (see ClientUpdate) or if
+	// config_json turns on a companion, i.e. the caller confirms it showed
+	// the permission increase. Ignored otherwise.
 	AcceptPermissions bool `protobuf:"varint,3,opt,name=accept_permissions,json=acceptPermissions,proto3" json:"accept_permissions,omitempty"`
 	// Host device paths for the new version's device permissions, in
 	// manifest order. Required if needs_device_paths; otherwise empty keeps
@@ -2371,14 +2650,17 @@ type UpdateRequest struct {
 	DevicePaths []string `protobuf:"bytes,4,rep,name=device_paths,json=devicePaths,proto3" json:"device_paths,omitempty"`
 	// An object matching the new version's config schema. Required if
 	// needs_config; otherwise empty keeps the current config.
-	ConfigJson    string `protobuf:"bytes,5,opt,name=config_json,json=configJson,proto3" json:"config_json,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	ConfigJson string `protobuf:"bytes,5,opt,name=config_json,json=configJson,proto3" json:"config_json,omitempty"`
+	// Device paths of the new version's companions. A companion left out
+	// keeps its paths.
+	CompanionDevices []*CompanionDevices `protobuf:"bytes,6,rep,name=companion_devices,json=companionDevices,proto3" json:"companion_devices,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *UpdateRequest) Reset() {
 	*x = UpdateRequest{}
-	mi := &file_clients_install_service_proto_msgTypes[29]
+	mi := &file_clients_install_service_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2390,7 +2672,7 @@ func (x *UpdateRequest) String() string {
 func (*UpdateRequest) ProtoMessage() {}
 
 func (x *UpdateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_clients_install_service_proto_msgTypes[29]
+	mi := &file_clients_install_service_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2403,7 +2685,7 @@ func (x *UpdateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateRequest.ProtoReflect.Descriptor instead.
 func (*UpdateRequest) Descriptor() ([]byte, []int) {
-	return file_clients_install_service_proto_rawDescGZIP(), []int{29}
+	return file_clients_install_service_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *UpdateRequest) GetClientId() string {
@@ -2441,6 +2723,13 @@ func (x *UpdateRequest) GetConfigJson() string {
 	return ""
 }
 
+func (x *UpdateRequest) GetCompanionDevices() []*CompanionDevices {
+	if x != nil {
+		return x.CompanionDevices
+	}
+	return nil
+}
+
 type UpdateResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Client        *InstalledClient       `protobuf:"bytes,1,opt,name=client,proto3" json:"client,omitempty"`
@@ -2450,7 +2739,7 @@ type UpdateResponse struct {
 
 func (x *UpdateResponse) Reset() {
 	*x = UpdateResponse{}
-	mi := &file_clients_install_service_proto_msgTypes[30]
+	mi := &file_clients_install_service_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2462,7 +2751,7 @@ func (x *UpdateResponse) String() string {
 func (*UpdateResponse) ProtoMessage() {}
 
 func (x *UpdateResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_clients_install_service_proto_msgTypes[30]
+	mi := &file_clients_install_service_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2475,7 +2764,7 @@ func (x *UpdateResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateResponse.ProtoReflect.Descriptor instead.
 func (*UpdateResponse) Descriptor() ([]byte, []int) {
-	return file_clients_install_service_proto_rawDescGZIP(), []int{30}
+	return file_clients_install_service_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *UpdateResponse) GetClient() *InstalledClient {
@@ -2494,7 +2783,7 @@ type RollbackRequest struct {
 
 func (x *RollbackRequest) Reset() {
 	*x = RollbackRequest{}
-	mi := &file_clients_install_service_proto_msgTypes[31]
+	mi := &file_clients_install_service_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2506,7 +2795,7 @@ func (x *RollbackRequest) String() string {
 func (*RollbackRequest) ProtoMessage() {}
 
 func (x *RollbackRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_clients_install_service_proto_msgTypes[31]
+	mi := &file_clients_install_service_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2519,7 +2808,7 @@ func (x *RollbackRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RollbackRequest.ProtoReflect.Descriptor instead.
 func (*RollbackRequest) Descriptor() ([]byte, []int) {
-	return file_clients_install_service_proto_rawDescGZIP(), []int{31}
+	return file_clients_install_service_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *RollbackRequest) GetClientId() string {
@@ -2538,7 +2827,7 @@ type RollbackResponse struct {
 
 func (x *RollbackResponse) Reset() {
 	*x = RollbackResponse{}
-	mi := &file_clients_install_service_proto_msgTypes[32]
+	mi := &file_clients_install_service_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2550,7 +2839,7 @@ func (x *RollbackResponse) String() string {
 func (*RollbackResponse) ProtoMessage() {}
 
 func (x *RollbackResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_clients_install_service_proto_msgTypes[32]
+	mi := &file_clients_install_service_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2563,7 +2852,7 @@ func (x *RollbackResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RollbackResponse.ProtoReflect.Descriptor instead.
 func (*RollbackResponse) Descriptor() ([]byte, []int) {
-	return file_clients_install_service_proto_rawDescGZIP(), []int{32}
+	return file_clients_install_service_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *RollbackResponse) GetClient() *InstalledClient {
@@ -2583,7 +2872,7 @@ type SetAutoUpdateRequest struct {
 
 func (x *SetAutoUpdateRequest) Reset() {
 	*x = SetAutoUpdateRequest{}
-	mi := &file_clients_install_service_proto_msgTypes[33]
+	mi := &file_clients_install_service_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2595,7 +2884,7 @@ func (x *SetAutoUpdateRequest) String() string {
 func (*SetAutoUpdateRequest) ProtoMessage() {}
 
 func (x *SetAutoUpdateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_clients_install_service_proto_msgTypes[33]
+	mi := &file_clients_install_service_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2608,7 +2897,7 @@ func (x *SetAutoUpdateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetAutoUpdateRequest.ProtoReflect.Descriptor instead.
 func (*SetAutoUpdateRequest) Descriptor() ([]byte, []int) {
-	return file_clients_install_service_proto_rawDescGZIP(), []int{33}
+	return file_clients_install_service_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *SetAutoUpdateRequest) GetClientId() string {
@@ -2634,7 +2923,7 @@ type SetAutoUpdateResponse struct {
 
 func (x *SetAutoUpdateResponse) Reset() {
 	*x = SetAutoUpdateResponse{}
-	mi := &file_clients_install_service_proto_msgTypes[34]
+	mi := &file_clients_install_service_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2646,7 +2935,7 @@ func (x *SetAutoUpdateResponse) String() string {
 func (*SetAutoUpdateResponse) ProtoMessage() {}
 
 func (x *SetAutoUpdateResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_clients_install_service_proto_msgTypes[34]
+	mi := &file_clients_install_service_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2659,7 +2948,7 @@ func (x *SetAutoUpdateResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetAutoUpdateResponse.ProtoReflect.Descriptor instead.
 func (*SetAutoUpdateResponse) Descriptor() ([]byte, []int) {
-	return file_clients_install_service_proto_rawDescGZIP(), []int{34}
+	return file_clients_install_service_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *SetAutoUpdateResponse) GetClient() *InstalledClient {
@@ -2681,7 +2970,7 @@ type DismissUpdateRequest struct {
 
 func (x *DismissUpdateRequest) Reset() {
 	*x = DismissUpdateRequest{}
-	mi := &file_clients_install_service_proto_msgTypes[35]
+	mi := &file_clients_install_service_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2693,7 +2982,7 @@ func (x *DismissUpdateRequest) String() string {
 func (*DismissUpdateRequest) ProtoMessage() {}
 
 func (x *DismissUpdateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_clients_install_service_proto_msgTypes[35]
+	mi := &file_clients_install_service_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2706,7 +2995,7 @@ func (x *DismissUpdateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DismissUpdateRequest.ProtoReflect.Descriptor instead.
 func (*DismissUpdateRequest) Descriptor() ([]byte, []int) {
-	return file_clients_install_service_proto_rawDescGZIP(), []int{35}
+	return file_clients_install_service_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *DismissUpdateRequest) GetClientId() string {
@@ -2732,7 +3021,7 @@ type DismissUpdateResponse struct {
 
 func (x *DismissUpdateResponse) Reset() {
 	*x = DismissUpdateResponse{}
-	mi := &file_clients_install_service_proto_msgTypes[36]
+	mi := &file_clients_install_service_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2744,7 +3033,7 @@ func (x *DismissUpdateResponse) String() string {
 func (*DismissUpdateResponse) ProtoMessage() {}
 
 func (x *DismissUpdateResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_clients_install_service_proto_msgTypes[36]
+	mi := &file_clients_install_service_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2757,7 +3046,7 @@ func (x *DismissUpdateResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DismissUpdateResponse.ProtoReflect.Descriptor instead.
 func (*DismissUpdateResponse) Descriptor() ([]byte, []int) {
-	return file_clients_install_service_proto_rawDescGZIP(), []int{36}
+	return file_clients_install_service_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *DismissUpdateResponse) GetClient() *InstalledClient {
@@ -2775,7 +3064,7 @@ type ContainerState struct {
 	FinishedAtMs int64                  `protobuf:"zigzag64,4,opt,name=finished_at_ms,json=finishedAtMs,proto3" json:"finished_at_ms,omitempty"`
 	ExitCode     int32                  `protobuf:"varint,5,opt,name=exit_code,json=exitCode,proto3" json:"exit_code,omitempty"`
 	RestartCount int32                  `protobuf:"varint,6,opt,name=restart_count,json=restartCount,proto3" json:"restart_count,omitempty"`
-	// The last reconcile or engine error for this client.
+	// The last reconcile or engine error for this container.
 	Error string `protobuf:"bytes,7,opt,name=error,proto3" json:"error,omitempty"`
 	// Set only while status is PULLING.
 	Pull          *PullProgress `protobuf:"bytes,8,opt,name=pull,proto3" json:"pull,omitempty"`
@@ -2785,7 +3074,7 @@ type ContainerState struct {
 
 func (x *ContainerState) Reset() {
 	*x = ContainerState{}
-	mi := &file_clients_install_service_proto_msgTypes[37]
+	mi := &file_clients_install_service_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2797,7 +3086,7 @@ func (x *ContainerState) String() string {
 func (*ContainerState) ProtoMessage() {}
 
 func (x *ContainerState) ProtoReflect() protoreflect.Message {
-	mi := &file_clients_install_service_proto_msgTypes[37]
+	mi := &file_clients_install_service_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2810,7 +3099,7 @@ func (x *ContainerState) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ContainerState.ProtoReflect.Descriptor instead.
 func (*ContainerState) Descriptor() ([]byte, []int) {
-	return file_clients_install_service_proto_rawDescGZIP(), []int{37}
+	return file_clients_install_service_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *ContainerState) GetStatus() ContainerStatus {
@@ -2883,7 +3172,7 @@ type PullProgress struct {
 
 func (x *PullProgress) Reset() {
 	*x = PullProgress{}
-	mi := &file_clients_install_service_proto_msgTypes[38]
+	mi := &file_clients_install_service_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2895,7 +3184,7 @@ func (x *PullProgress) String() string {
 func (*PullProgress) ProtoMessage() {}
 
 func (x *PullProgress) ProtoReflect() protoreflect.Message {
-	mi := &file_clients_install_service_proto_msgTypes[38]
+	mi := &file_clients_install_service_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2908,7 +3197,7 @@ func (x *PullProgress) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PullProgress.ProtoReflect.Descriptor instead.
 func (*PullProgress) Descriptor() ([]byte, []int) {
-	return file_clients_install_service_proto_rawDescGZIP(), []int{38}
+	return file_clients_install_service_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *PullProgress) GetBytesDone() int64 {
@@ -2940,18 +3229,20 @@ func (x *PullProgress) GetEtaMs() int64 {
 }
 
 type StreamLogsRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	ClientId      string                 `protobuf:"bytes,1,opt,name=client_id,json=clientId,proto3" json:"client_id,omitempty"`
-	Tail          int32                  `protobuf:"varint,2,opt,name=tail,proto3" json:"tail,omitempty"` // Lines from the end; zero means the engine default (100).
-	Follow        bool                   `protobuf:"varint,3,opt,name=follow,proto3" json:"follow,omitempty"`
-	Timestamps    bool                   `protobuf:"varint,4,opt,name=timestamps,proto3" json:"timestamps,omitempty"`
+	state      protoimpl.MessageState `protogen:"open.v1"`
+	ClientId   string                 `protobuf:"bytes,1,opt,name=client_id,json=clientId,proto3" json:"client_id,omitempty"`
+	Tail       int32                  `protobuf:"varint,2,opt,name=tail,proto3" json:"tail,omitempty"` // Lines from the end; zero means the engine default (100).
+	Follow     bool                   `protobuf:"varint,3,opt,name=follow,proto3" json:"follow,omitempty"`
+	Timestamps bool                   `protobuf:"varint,4,opt,name=timestamps,proto3" json:"timestamps,omitempty"`
+	// The companion whose container to read; empty for the client's own.
+	CompanionId   string `protobuf:"bytes,5,opt,name=companion_id,json=companionId,proto3" json:"companion_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *StreamLogsRequest) Reset() {
 	*x = StreamLogsRequest{}
-	mi := &file_clients_install_service_proto_msgTypes[39]
+	mi := &file_clients_install_service_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2963,7 +3254,7 @@ func (x *StreamLogsRequest) String() string {
 func (*StreamLogsRequest) ProtoMessage() {}
 
 func (x *StreamLogsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_clients_install_service_proto_msgTypes[39]
+	mi := &file_clients_install_service_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2976,7 +3267,7 @@ func (x *StreamLogsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StreamLogsRequest.ProtoReflect.Descriptor instead.
 func (*StreamLogsRequest) Descriptor() ([]byte, []int) {
-	return file_clients_install_service_proto_rawDescGZIP(), []int{39}
+	return file_clients_install_service_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *StreamLogsRequest) GetClientId() string {
@@ -3007,6 +3298,13 @@ func (x *StreamLogsRequest) GetTimestamps() bool {
 	return false
 }
 
+func (x *StreamLogsRequest) GetCompanionId() string {
+	if x != nil {
+		return x.CompanionId
+	}
+	return ""
+}
+
 type LogLine struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Stream        LogStream              `protobuf:"varint,1,opt,name=stream,proto3,enum=woodhouse.api.v2.clients.LogStream" json:"stream,omitempty"`
@@ -3018,7 +3316,7 @@ type LogLine struct {
 
 func (x *LogLine) Reset() {
 	*x = LogLine{}
-	mi := &file_clients_install_service_proto_msgTypes[40]
+	mi := &file_clients_install_service_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3030,7 +3328,7 @@ func (x *LogLine) String() string {
 func (*LogLine) ProtoMessage() {}
 
 func (x *LogLine) ProtoReflect() protoreflect.Message {
-	mi := &file_clients_install_service_proto_msgTypes[40]
+	mi := &file_clients_install_service_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3043,7 +3341,7 @@ func (x *LogLine) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LogLine.ProtoReflect.Descriptor instead.
 func (*LogLine) Descriptor() ([]byte, []int) {
-	return file_clients_install_service_proto_rawDescGZIP(), []int{40}
+	return file_clients_install_service_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *LogLine) GetStream() LogStream {
@@ -3108,7 +3406,7 @@ const file_clients_install_service_proto_rawDesc = "" +
 	"\vdescription\x18\x04 \x01(\tR\vdescription\x12\x1c\n" +
 	"\tpublisher\x18\x05 \x01(\tR\tpublisher\x12F\n" +
 	"\bversions\x18\x06 \x03(\v2*.woodhouse.api.v2.clients.CatalogueVersionR\bversions\x12+\n" +
-	"\x11installed_version\x18\a \x01(\tR\x10installedVersion\"\xe8\x02\n" +
+	"\x11installed_version\x18\a \x01(\tR\x10installedVersion\"\xad\x03\n" +
 	"\x10CatalogueVersion\x12\x18\n" +
 	"\aversion\x18\x01 \x01(\tR\aversion\x12\x14\n" +
 	"\x05image\x18\x02 \x01(\tR\x05image\x12!\n" +
@@ -3120,7 +3418,21 @@ const file_clients_install_service_proto_rawDesc = "" +
 	"\x13incompatible_reason\x18\x06 \x01(\tR\x12incompatibleReason\x12\x18\n" +
 	"\arevoked\x18\a \x01(\bR\arevoked\x12M\n" +
 	"\vpermissions\x18\b \x01(\v2+.woodhouse.api.v2.clients.ClientPermissionsR\vpermissions\x12,\n" +
-	"\x12config_schema_json\x18\t \x01(\tR\x10configSchemaJson\"\xb3\x01\n" +
+	"\x12config_schema_json\x18\t \x01(\tR\x10configSchemaJson\x12C\n" +
+	"\n" +
+	"companions\x18\n" +
+	" \x03(\v2#.woodhouse.api.v2.clients.CompanionR\n" +
+	"companions\"\xef\x01\n" +
+	"\tCompanion\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
+	"\x05image\x18\x02 \x01(\tR\x05image\x12M\n" +
+	"\vpermissions\x18\x03 \x01(\v2+.woodhouse.api.v2.clients.ClientPermissionsR\vpermissions\x12(\n" +
+	"\x10enabled_when_key\x18\x04 \x01(\tR\x0eenabledWhenKey\x12,\n" +
+	"\x12enabled_when_value\x18\x05 \x01(\tR\x10enabledWhenValue\x12\x15\n" +
+	"\x06web_ui\x18\x06 \x01(\tR\x05webUi\"X\n" +
+	"\x10CompanionDevices\x12!\n" +
+	"\fcompanion_id\x18\x01 \x01(\tR\vcompanionId\x12!\n" +
+	"\fdevice_paths\x18\x02 \x03(\tR\vdevicePaths\"\xb3\x01\n" +
 	"\x11ClientPermissions\x12\x18\n" +
 	"\anetwork\x18\x01 \x01(\tR\anetwork\x12D\n" +
 	"\adevices\x18\x02 \x03(\v2*.woodhouse.api.v2.clients.DevicePermissionR\adevices\x12>\n" +
@@ -3131,7 +3443,7 @@ const file_clients_install_service_proto_rawDesc = "" +
 	"\vdescription\x18\x03 \x01(\tR\vdescription\"H\n" +
 	"\x10DevicePermission\x12\x12\n" +
 	"\x04kind\x18\x01 \x01(\tR\x04kind\x12 \n" +
-	"\vdescription\x18\x02 \x01(\tR\vdescription\"\xea\x01\n" +
+	"\vdescription\x18\x02 \x01(\tR\vdescription\"\xc3\x02\n" +
 	"\x0eInstallRequest\x12\x1b\n" +
 	"\tclient_id\x18\x01 \x01(\tR\bclientId\x12\x18\n" +
 	"\aversion\x18\x02 \x01(\tR\aversion\x12\x1f\n" +
@@ -3139,14 +3451,17 @@ const file_clients_install_service_proto_rawDesc = "" +
 	"configJson\x12!\n" +
 	"\fdevice_paths\x18\x04 \x03(\tR\vdevicePaths\x12-\n" +
 	"\x12accept_permissions\x18\x05 \x01(\bR\x11acceptPermissions\x12.\n" +
-	"\x13woodhouse_client_id\x18\x06 \x01(\tR\x11woodhouseClientId\"T\n" +
+	"\x13woodhouse_client_id\x18\x06 \x01(\tR\x11woodhouseClientId\x12W\n" +
+	"\x11companion_devices\x18\a \x03(\v2*.woodhouse.api.v2.clients.CompanionDevicesR\x10companionDevices\"T\n" +
 	"\x0fInstallResponse\x12A\n" +
-	"\x06client\x18\x01 \x01(\v2).woodhouse.api.v2.clients.InstalledClientR\x06client\"y\n" +
+	"\x06client\x18\x01 \x01(\v2).woodhouse.api.v2.clients.InstalledClientR\x06client\"\x81\x02\n" +
 	"\x16ConfigureClientRequest\x12\x1b\n" +
 	"\tclient_id\x18\x01 \x01(\tR\bclientId\x12\x1f\n" +
 	"\vconfig_json\x18\x02 \x01(\tR\n" +
 	"configJson\x12!\n" +
-	"\fdevice_paths\x18\x03 \x03(\tR\vdevicePaths\"\\\n" +
+	"\fdevice_paths\x18\x03 \x03(\tR\vdevicePaths\x12W\n" +
+	"\x11companion_devices\x18\x04 \x03(\v2*.woodhouse.api.v2.clients.CompanionDevicesR\x10companionDevices\x12-\n" +
+	"\x12accept_permissions\x18\x05 \x01(\bR\x11acceptPermissions\"\\\n" +
 	"\x17ConfigureClientResponse\x12A\n" +
 	"\x06client\x18\x01 \x01(\v2).woodhouse.api.v2.clients.InstalledClientR\x06client\"\x7f\n" +
 	"\x10UninstallRequest\x12\x1b\n" +
@@ -3171,7 +3486,7 @@ const file_clients_install_service_proto_rawDesc = "" +
 	"\x15WatchInstalledRequest\"{\n" +
 	"\x16WatchInstalledResponse\x12C\n" +
 	"\aclients\x18\x01 \x03(\v2).woodhouse.api.v2.clients.InstalledClientR\aclients\x12\x1c\n" +
-	"\theartbeat\x18\x02 \x01(\bR\theartbeat\"\xbe\x04\n" +
+	"\theartbeat\x18\x02 \x01(\bR\theartbeat\"\x8c\x05\n" +
 	"\x0fInstalledClient\x12\x1b\n" +
 	"\tclient_id\x18\x01 \x01(\tR\bclientId\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x12\n" +
@@ -3188,7 +3503,15 @@ const file_clients_install_service_proto_rawDesc = "" +
 	"\rupdated_at_ms\x18\v \x01(\x12R\vupdatedAtMs\x12>\n" +
 	"\x05state\x18\f \x01(\v2(.woodhouse.api.v2.clients.ContainerStateR\x05state\x12.\n" +
 	"\x13woodhouse_client_id\x18\r \x01(\tR\x11woodhouseClientId\x12>\n" +
-	"\x06update\x18\x0e \x01(\v2&.woodhouse.api.v2.clients.ClientUpdateR\x06update\"\xb6\b\n" +
+	"\x06update\x18\x0e \x01(\v2&.woodhouse.api.v2.clients.ClientUpdateR\x06update\x12L\n" +
+	"\n" +
+	"companions\x18\x0f \x03(\v2,.woodhouse.api.v2.clients.InstalledCompanionR\n" +
+	"companions\"\xd4\x01\n" +
+	"\x12InstalledCompanion\x12A\n" +
+	"\tcompanion\x18\x01 \x01(\v2#.woodhouse.api.v2.clients.CompanionR\tcompanion\x12\x18\n" +
+	"\aenabled\x18\x02 \x01(\bR\aenabled\x12!\n" +
+	"\fdevice_paths\x18\x03 \x03(\tR\vdevicePaths\x12>\n" +
+	"\x05state\x18\x04 \x01(\v2(.woodhouse.api.v2.clients.ContainerStateR\x05state\"\x97\t\n" +
 	"\fClientUpdate\x12;\n" +
 	"\x05state\x18\x01 \x01(\x0e2%.woodhouse.api.v2.clients.UpdateStateR\x05state\x12+\n" +
 	"\x11available_version\x18\x02 \x01(\tR\x10availableVersion\x12'\n" +
@@ -3215,14 +3538,16 @@ const file_clients_install_service_proto_rawDesc = "" +
 	"\x10previous_version\x18\x14 \x01(\tR\x0fpreviousVersion\x12$\n" +
 	"\x0esnapshot_at_ms\x18\x15 \x01(\x12R\fsnapshotAtMs\x12!\n" +
 	"\fcan_rollback\x18\x16 \x01(\bR\vcanRollback\x12$\n" +
-	"\x0enext_window_ms\x18\x17 \x01(\x12R\fnextWindowMs\"\xb9\x01\n" +
+	"\x0enext_window_ms\x18\x17 \x01(\x12R\fnextWindowMs\x12_\n" +
+	"\x14available_companions\x18\x18 \x03(\v2,.woodhouse.api.v2.clients.InstalledCompanionR\x13availableCompanions\"\x92\x02\n" +
 	"\rUpdateRequest\x12\x1b\n" +
 	"\tclient_id\x18\x01 \x01(\tR\bclientId\x12\x18\n" +
 	"\aversion\x18\x02 \x01(\tR\aversion\x12-\n" +
 	"\x12accept_permissions\x18\x03 \x01(\bR\x11acceptPermissions\x12!\n" +
 	"\fdevice_paths\x18\x04 \x03(\tR\vdevicePaths\x12\x1f\n" +
 	"\vconfig_json\x18\x05 \x01(\tR\n" +
-	"configJson\"S\n" +
+	"configJson\x12W\n" +
+	"\x11companion_devices\x18\x06 \x03(\v2*.woodhouse.api.v2.clients.CompanionDevicesR\x10companionDevices\"S\n" +
 	"\x0eUpdateResponse\x12A\n" +
 	"\x06client\x18\x01 \x01(\v2).woodhouse.api.v2.clients.InstalledClientR\x06client\".\n" +
 	"\x0fRollbackRequest\x12\x1b\n" +
@@ -3255,14 +3580,15 @@ const file_clients_install_service_proto_rawDesc = "" +
 	"bytesTotal\x12\x1f\n" +
 	"\vtotal_known\x18\x03 \x01(\bR\n" +
 	"totalKnown\x12\x15\n" +
-	"\x06eta_ms\x18\x04 \x01(\x12R\x05etaMs\"|\n" +
+	"\x06eta_ms\x18\x04 \x01(\x12R\x05etaMs\"\x9f\x01\n" +
 	"\x11StreamLogsRequest\x12\x1b\n" +
 	"\tclient_id\x18\x01 \x01(\tR\bclientId\x12\x12\n" +
 	"\x04tail\x18\x02 \x01(\x05R\x04tail\x12\x16\n" +
 	"\x06follow\x18\x03 \x01(\bR\x06follow\x12\x1e\n" +
 	"\n" +
 	"timestamps\x18\x04 \x01(\bR\n" +
-	"timestamps\"s\n" +
+	"timestamps\x12!\n" +
+	"\fcompanion_id\x18\x05 \x01(\tR\vcompanionId\"s\n" +
 	"\aLogLine\x12;\n" +
 	"\x06stream\x18\x01 \x01(\x0e2#.woodhouse.api.v2.clients.LogStreamR\x06stream\x12\x17\n" +
 	"\atime_ms\x18\x02 \x01(\x12R\x06timeMs\x12\x12\n" +
@@ -3344,7 +3670,7 @@ func file_clients_install_service_proto_rawDescGZIP() []byte {
 }
 
 var file_clients_install_service_proto_enumTypes = make([]protoimpl.EnumInfo, 7)
-var file_clients_install_service_proto_msgTypes = make([]protoimpl.MessageInfo, 41)
+var file_clients_install_service_proto_msgTypes = make([]protoimpl.MessageInfo, 44)
 var file_clients_install_service_proto_goTypes = []any{
 	(EngineKind)(0),                 // 0: woodhouse.api.v2.clients.EngineKind
 	(FirewallMode)(0),               // 1: woodhouse.api.v2.clients.FirewallMode
@@ -3361,109 +3687,121 @@ var file_clients_install_service_proto_goTypes = []any{
 	(*GetCatalogueResponse)(nil),    // 12: woodhouse.api.v2.clients.GetCatalogueResponse
 	(*CatalogueClient)(nil),         // 13: woodhouse.api.v2.clients.CatalogueClient
 	(*CatalogueVersion)(nil),        // 14: woodhouse.api.v2.clients.CatalogueVersion
-	(*ClientPermissions)(nil),       // 15: woodhouse.api.v2.clients.ClientPermissions
-	(*PortPermission)(nil),          // 16: woodhouse.api.v2.clients.PortPermission
-	(*DevicePermission)(nil),        // 17: woodhouse.api.v2.clients.DevicePermission
-	(*InstallRequest)(nil),          // 18: woodhouse.api.v2.clients.InstallRequest
-	(*InstallResponse)(nil),         // 19: woodhouse.api.v2.clients.InstallResponse
-	(*ConfigureClientRequest)(nil),  // 20: woodhouse.api.v2.clients.ConfigureClientRequest
-	(*ConfigureClientResponse)(nil), // 21: woodhouse.api.v2.clients.ConfigureClientResponse
-	(*UninstallRequest)(nil),        // 22: woodhouse.api.v2.clients.UninstallRequest
-	(*UninstallResponse)(nil),       // 23: woodhouse.api.v2.clients.UninstallResponse
-	(*StartClientRequest)(nil),      // 24: woodhouse.api.v2.clients.StartClientRequest
-	(*StartClientResponse)(nil),     // 25: woodhouse.api.v2.clients.StartClientResponse
-	(*StopClientRequest)(nil),       // 26: woodhouse.api.v2.clients.StopClientRequest
-	(*StopClientResponse)(nil),      // 27: woodhouse.api.v2.clients.StopClientResponse
-	(*RestartClientRequest)(nil),    // 28: woodhouse.api.v2.clients.RestartClientRequest
-	(*RestartClientResponse)(nil),   // 29: woodhouse.api.v2.clients.RestartClientResponse
-	(*ListInstalledRequest)(nil),    // 30: woodhouse.api.v2.clients.ListInstalledRequest
-	(*ListInstalledResponse)(nil),   // 31: woodhouse.api.v2.clients.ListInstalledResponse
-	(*WatchInstalledRequest)(nil),   // 32: woodhouse.api.v2.clients.WatchInstalledRequest
-	(*WatchInstalledResponse)(nil),  // 33: woodhouse.api.v2.clients.WatchInstalledResponse
-	(*InstalledClient)(nil),         // 34: woodhouse.api.v2.clients.InstalledClient
-	(*ClientUpdate)(nil),            // 35: woodhouse.api.v2.clients.ClientUpdate
-	(*UpdateRequest)(nil),           // 36: woodhouse.api.v2.clients.UpdateRequest
-	(*UpdateResponse)(nil),          // 37: woodhouse.api.v2.clients.UpdateResponse
-	(*RollbackRequest)(nil),         // 38: woodhouse.api.v2.clients.RollbackRequest
-	(*RollbackResponse)(nil),        // 39: woodhouse.api.v2.clients.RollbackResponse
-	(*SetAutoUpdateRequest)(nil),    // 40: woodhouse.api.v2.clients.SetAutoUpdateRequest
-	(*SetAutoUpdateResponse)(nil),   // 41: woodhouse.api.v2.clients.SetAutoUpdateResponse
-	(*DismissUpdateRequest)(nil),    // 42: woodhouse.api.v2.clients.DismissUpdateRequest
-	(*DismissUpdateResponse)(nil),   // 43: woodhouse.api.v2.clients.DismissUpdateResponse
-	(*ContainerState)(nil),          // 44: woodhouse.api.v2.clients.ContainerState
-	(*PullProgress)(nil),            // 45: woodhouse.api.v2.clients.PullProgress
-	(*StreamLogsRequest)(nil),       // 46: woodhouse.api.v2.clients.StreamLogsRequest
-	(*LogLine)(nil),                 // 47: woodhouse.api.v2.clients.LogLine
-	(*ClientFirewallRule)(nil),      // 48: woodhouse.api.v2.clients.ClientFirewallRule
+	(*Companion)(nil),               // 15: woodhouse.api.v2.clients.Companion
+	(*CompanionDevices)(nil),        // 16: woodhouse.api.v2.clients.CompanionDevices
+	(*ClientPermissions)(nil),       // 17: woodhouse.api.v2.clients.ClientPermissions
+	(*PortPermission)(nil),          // 18: woodhouse.api.v2.clients.PortPermission
+	(*DevicePermission)(nil),        // 19: woodhouse.api.v2.clients.DevicePermission
+	(*InstallRequest)(nil),          // 20: woodhouse.api.v2.clients.InstallRequest
+	(*InstallResponse)(nil),         // 21: woodhouse.api.v2.clients.InstallResponse
+	(*ConfigureClientRequest)(nil),  // 22: woodhouse.api.v2.clients.ConfigureClientRequest
+	(*ConfigureClientResponse)(nil), // 23: woodhouse.api.v2.clients.ConfigureClientResponse
+	(*UninstallRequest)(nil),        // 24: woodhouse.api.v2.clients.UninstallRequest
+	(*UninstallResponse)(nil),       // 25: woodhouse.api.v2.clients.UninstallResponse
+	(*StartClientRequest)(nil),      // 26: woodhouse.api.v2.clients.StartClientRequest
+	(*StartClientResponse)(nil),     // 27: woodhouse.api.v2.clients.StartClientResponse
+	(*StopClientRequest)(nil),       // 28: woodhouse.api.v2.clients.StopClientRequest
+	(*StopClientResponse)(nil),      // 29: woodhouse.api.v2.clients.StopClientResponse
+	(*RestartClientRequest)(nil),    // 30: woodhouse.api.v2.clients.RestartClientRequest
+	(*RestartClientResponse)(nil),   // 31: woodhouse.api.v2.clients.RestartClientResponse
+	(*ListInstalledRequest)(nil),    // 32: woodhouse.api.v2.clients.ListInstalledRequest
+	(*ListInstalledResponse)(nil),   // 33: woodhouse.api.v2.clients.ListInstalledResponse
+	(*WatchInstalledRequest)(nil),   // 34: woodhouse.api.v2.clients.WatchInstalledRequest
+	(*WatchInstalledResponse)(nil),  // 35: woodhouse.api.v2.clients.WatchInstalledResponse
+	(*InstalledClient)(nil),         // 36: woodhouse.api.v2.clients.InstalledClient
+	(*InstalledCompanion)(nil),      // 37: woodhouse.api.v2.clients.InstalledCompanion
+	(*ClientUpdate)(nil),            // 38: woodhouse.api.v2.clients.ClientUpdate
+	(*UpdateRequest)(nil),           // 39: woodhouse.api.v2.clients.UpdateRequest
+	(*UpdateResponse)(nil),          // 40: woodhouse.api.v2.clients.UpdateResponse
+	(*RollbackRequest)(nil),         // 41: woodhouse.api.v2.clients.RollbackRequest
+	(*RollbackResponse)(nil),        // 42: woodhouse.api.v2.clients.RollbackResponse
+	(*SetAutoUpdateRequest)(nil),    // 43: woodhouse.api.v2.clients.SetAutoUpdateRequest
+	(*SetAutoUpdateResponse)(nil),   // 44: woodhouse.api.v2.clients.SetAutoUpdateResponse
+	(*DismissUpdateRequest)(nil),    // 45: woodhouse.api.v2.clients.DismissUpdateRequest
+	(*DismissUpdateResponse)(nil),   // 46: woodhouse.api.v2.clients.DismissUpdateResponse
+	(*ContainerState)(nil),          // 47: woodhouse.api.v2.clients.ContainerState
+	(*PullProgress)(nil),            // 48: woodhouse.api.v2.clients.PullProgress
+	(*StreamLogsRequest)(nil),       // 49: woodhouse.api.v2.clients.StreamLogsRequest
+	(*LogLine)(nil),                 // 50: woodhouse.api.v2.clients.LogLine
+	(*ClientFirewallRule)(nil),      // 51: woodhouse.api.v2.clients.ClientFirewallRule
 }
 var file_clients_install_service_proto_depIdxs = []int32{
 	0,  // 0: woodhouse.api.v2.clients.GetEngineStatusResponse.kind:type_name -> woodhouse.api.v2.clients.EngineKind
 	1,  // 1: woodhouse.api.v2.clients.GetFirewallResponse.mode:type_name -> woodhouse.api.v2.clients.FirewallMode
-	48, // 2: woodhouse.api.v2.clients.GetFirewallResponse.rules:type_name -> woodhouse.api.v2.clients.ClientFirewallRule
+	51, // 2: woodhouse.api.v2.clients.GetFirewallResponse.rules:type_name -> woodhouse.api.v2.clients.ClientFirewallRule
 	13, // 3: woodhouse.api.v2.clients.GetCatalogueResponse.clients:type_name -> woodhouse.api.v2.clients.CatalogueClient
 	14, // 4: woodhouse.api.v2.clients.CatalogueClient.versions:type_name -> woodhouse.api.v2.clients.CatalogueVersion
-	15, // 5: woodhouse.api.v2.clients.CatalogueVersion.permissions:type_name -> woodhouse.api.v2.clients.ClientPermissions
-	17, // 6: woodhouse.api.v2.clients.ClientPermissions.devices:type_name -> woodhouse.api.v2.clients.DevicePermission
-	16, // 7: woodhouse.api.v2.clients.ClientPermissions.ports:type_name -> woodhouse.api.v2.clients.PortPermission
-	34, // 8: woodhouse.api.v2.clients.InstallResponse.client:type_name -> woodhouse.api.v2.clients.InstalledClient
-	34, // 9: woodhouse.api.v2.clients.ConfigureClientResponse.client:type_name -> woodhouse.api.v2.clients.InstalledClient
-	2,  // 10: woodhouse.api.v2.clients.UninstallRequest.data:type_name -> woodhouse.api.v2.clients.DataOnUninstall
-	34, // 11: woodhouse.api.v2.clients.StartClientResponse.client:type_name -> woodhouse.api.v2.clients.InstalledClient
-	34, // 12: woodhouse.api.v2.clients.StopClientResponse.client:type_name -> woodhouse.api.v2.clients.InstalledClient
-	34, // 13: woodhouse.api.v2.clients.RestartClientResponse.client:type_name -> woodhouse.api.v2.clients.InstalledClient
-	34, // 14: woodhouse.api.v2.clients.ListInstalledResponse.clients:type_name -> woodhouse.api.v2.clients.InstalledClient
-	34, // 15: woodhouse.api.v2.clients.WatchInstalledResponse.clients:type_name -> woodhouse.api.v2.clients.InstalledClient
-	15, // 16: woodhouse.api.v2.clients.InstalledClient.permissions:type_name -> woodhouse.api.v2.clients.ClientPermissions
-	44, // 17: woodhouse.api.v2.clients.InstalledClient.state:type_name -> woodhouse.api.v2.clients.ContainerState
-	35, // 18: woodhouse.api.v2.clients.InstalledClient.update:type_name -> woodhouse.api.v2.clients.ClientUpdate
-	3,  // 19: woodhouse.api.v2.clients.ClientUpdate.state:type_name -> woodhouse.api.v2.clients.UpdateState
-	15, // 20: woodhouse.api.v2.clients.ClientUpdate.available_permissions:type_name -> woodhouse.api.v2.clients.ClientPermissions
-	4,  // 21: woodhouse.api.v2.clients.ClientUpdate.phase:type_name -> woodhouse.api.v2.clients.UpdatePhase
-	45, // 22: woodhouse.api.v2.clients.ClientUpdate.pull:type_name -> woodhouse.api.v2.clients.PullProgress
-	34, // 23: woodhouse.api.v2.clients.UpdateResponse.client:type_name -> woodhouse.api.v2.clients.InstalledClient
-	34, // 24: woodhouse.api.v2.clients.RollbackResponse.client:type_name -> woodhouse.api.v2.clients.InstalledClient
-	34, // 25: woodhouse.api.v2.clients.SetAutoUpdateResponse.client:type_name -> woodhouse.api.v2.clients.InstalledClient
-	34, // 26: woodhouse.api.v2.clients.DismissUpdateResponse.client:type_name -> woodhouse.api.v2.clients.InstalledClient
-	5,  // 27: woodhouse.api.v2.clients.ContainerState.status:type_name -> woodhouse.api.v2.clients.ContainerStatus
-	45, // 28: woodhouse.api.v2.clients.ContainerState.pull:type_name -> woodhouse.api.v2.clients.PullProgress
-	6,  // 29: woodhouse.api.v2.clients.LogLine.stream:type_name -> woodhouse.api.v2.clients.LogStream
-	7,  // 30: woodhouse.api.v2.clients.ClientInstallService.GetEngineStatus:input_type -> woodhouse.api.v2.clients.GetEngineStatusRequest
-	11, // 31: woodhouse.api.v2.clients.ClientInstallService.GetCatalogue:input_type -> woodhouse.api.v2.clients.GetCatalogueRequest
-	18, // 32: woodhouse.api.v2.clients.ClientInstallService.Install:input_type -> woodhouse.api.v2.clients.InstallRequest
-	20, // 33: woodhouse.api.v2.clients.ClientInstallService.ConfigureClient:input_type -> woodhouse.api.v2.clients.ConfigureClientRequest
-	22, // 34: woodhouse.api.v2.clients.ClientInstallService.Uninstall:input_type -> woodhouse.api.v2.clients.UninstallRequest
-	24, // 35: woodhouse.api.v2.clients.ClientInstallService.StartClient:input_type -> woodhouse.api.v2.clients.StartClientRequest
-	26, // 36: woodhouse.api.v2.clients.ClientInstallService.StopClient:input_type -> woodhouse.api.v2.clients.StopClientRequest
-	28, // 37: woodhouse.api.v2.clients.ClientInstallService.RestartClient:input_type -> woodhouse.api.v2.clients.RestartClientRequest
-	30, // 38: woodhouse.api.v2.clients.ClientInstallService.ListInstalled:input_type -> woodhouse.api.v2.clients.ListInstalledRequest
-	32, // 39: woodhouse.api.v2.clients.ClientInstallService.WatchInstalled:input_type -> woodhouse.api.v2.clients.WatchInstalledRequest
-	36, // 40: woodhouse.api.v2.clients.ClientInstallService.Update:input_type -> woodhouse.api.v2.clients.UpdateRequest
-	38, // 41: woodhouse.api.v2.clients.ClientInstallService.Rollback:input_type -> woodhouse.api.v2.clients.RollbackRequest
-	40, // 42: woodhouse.api.v2.clients.ClientInstallService.SetAutoUpdate:input_type -> woodhouse.api.v2.clients.SetAutoUpdateRequest
-	42, // 43: woodhouse.api.v2.clients.ClientInstallService.DismissUpdate:input_type -> woodhouse.api.v2.clients.DismissUpdateRequest
-	46, // 44: woodhouse.api.v2.clients.ClientInstallService.StreamLogs:input_type -> woodhouse.api.v2.clients.StreamLogsRequest
-	9,  // 45: woodhouse.api.v2.clients.ClientInstallService.GetFirewall:input_type -> woodhouse.api.v2.clients.GetFirewallRequest
-	8,  // 46: woodhouse.api.v2.clients.ClientInstallService.GetEngineStatus:output_type -> woodhouse.api.v2.clients.GetEngineStatusResponse
-	12, // 47: woodhouse.api.v2.clients.ClientInstallService.GetCatalogue:output_type -> woodhouse.api.v2.clients.GetCatalogueResponse
-	19, // 48: woodhouse.api.v2.clients.ClientInstallService.Install:output_type -> woodhouse.api.v2.clients.InstallResponse
-	21, // 49: woodhouse.api.v2.clients.ClientInstallService.ConfigureClient:output_type -> woodhouse.api.v2.clients.ConfigureClientResponse
-	23, // 50: woodhouse.api.v2.clients.ClientInstallService.Uninstall:output_type -> woodhouse.api.v2.clients.UninstallResponse
-	25, // 51: woodhouse.api.v2.clients.ClientInstallService.StartClient:output_type -> woodhouse.api.v2.clients.StartClientResponse
-	27, // 52: woodhouse.api.v2.clients.ClientInstallService.StopClient:output_type -> woodhouse.api.v2.clients.StopClientResponse
-	29, // 53: woodhouse.api.v2.clients.ClientInstallService.RestartClient:output_type -> woodhouse.api.v2.clients.RestartClientResponse
-	31, // 54: woodhouse.api.v2.clients.ClientInstallService.ListInstalled:output_type -> woodhouse.api.v2.clients.ListInstalledResponse
-	33, // 55: woodhouse.api.v2.clients.ClientInstallService.WatchInstalled:output_type -> woodhouse.api.v2.clients.WatchInstalledResponse
-	37, // 56: woodhouse.api.v2.clients.ClientInstallService.Update:output_type -> woodhouse.api.v2.clients.UpdateResponse
-	39, // 57: woodhouse.api.v2.clients.ClientInstallService.Rollback:output_type -> woodhouse.api.v2.clients.RollbackResponse
-	41, // 58: woodhouse.api.v2.clients.ClientInstallService.SetAutoUpdate:output_type -> woodhouse.api.v2.clients.SetAutoUpdateResponse
-	43, // 59: woodhouse.api.v2.clients.ClientInstallService.DismissUpdate:output_type -> woodhouse.api.v2.clients.DismissUpdateResponse
-	47, // 60: woodhouse.api.v2.clients.ClientInstallService.StreamLogs:output_type -> woodhouse.api.v2.clients.LogLine
-	10, // 61: woodhouse.api.v2.clients.ClientInstallService.GetFirewall:output_type -> woodhouse.api.v2.clients.GetFirewallResponse
-	46, // [46:62] is the sub-list for method output_type
-	30, // [30:46] is the sub-list for method input_type
-	30, // [30:30] is the sub-list for extension type_name
-	30, // [30:30] is the sub-list for extension extendee
-	0,  // [0:30] is the sub-list for field type_name
+	17, // 5: woodhouse.api.v2.clients.CatalogueVersion.permissions:type_name -> woodhouse.api.v2.clients.ClientPermissions
+	15, // 6: woodhouse.api.v2.clients.CatalogueVersion.companions:type_name -> woodhouse.api.v2.clients.Companion
+	17, // 7: woodhouse.api.v2.clients.Companion.permissions:type_name -> woodhouse.api.v2.clients.ClientPermissions
+	19, // 8: woodhouse.api.v2.clients.ClientPermissions.devices:type_name -> woodhouse.api.v2.clients.DevicePermission
+	18, // 9: woodhouse.api.v2.clients.ClientPermissions.ports:type_name -> woodhouse.api.v2.clients.PortPermission
+	16, // 10: woodhouse.api.v2.clients.InstallRequest.companion_devices:type_name -> woodhouse.api.v2.clients.CompanionDevices
+	36, // 11: woodhouse.api.v2.clients.InstallResponse.client:type_name -> woodhouse.api.v2.clients.InstalledClient
+	16, // 12: woodhouse.api.v2.clients.ConfigureClientRequest.companion_devices:type_name -> woodhouse.api.v2.clients.CompanionDevices
+	36, // 13: woodhouse.api.v2.clients.ConfigureClientResponse.client:type_name -> woodhouse.api.v2.clients.InstalledClient
+	2,  // 14: woodhouse.api.v2.clients.UninstallRequest.data:type_name -> woodhouse.api.v2.clients.DataOnUninstall
+	36, // 15: woodhouse.api.v2.clients.StartClientResponse.client:type_name -> woodhouse.api.v2.clients.InstalledClient
+	36, // 16: woodhouse.api.v2.clients.StopClientResponse.client:type_name -> woodhouse.api.v2.clients.InstalledClient
+	36, // 17: woodhouse.api.v2.clients.RestartClientResponse.client:type_name -> woodhouse.api.v2.clients.InstalledClient
+	36, // 18: woodhouse.api.v2.clients.ListInstalledResponse.clients:type_name -> woodhouse.api.v2.clients.InstalledClient
+	36, // 19: woodhouse.api.v2.clients.WatchInstalledResponse.clients:type_name -> woodhouse.api.v2.clients.InstalledClient
+	17, // 20: woodhouse.api.v2.clients.InstalledClient.permissions:type_name -> woodhouse.api.v2.clients.ClientPermissions
+	47, // 21: woodhouse.api.v2.clients.InstalledClient.state:type_name -> woodhouse.api.v2.clients.ContainerState
+	38, // 22: woodhouse.api.v2.clients.InstalledClient.update:type_name -> woodhouse.api.v2.clients.ClientUpdate
+	37, // 23: woodhouse.api.v2.clients.InstalledClient.companions:type_name -> woodhouse.api.v2.clients.InstalledCompanion
+	15, // 24: woodhouse.api.v2.clients.InstalledCompanion.companion:type_name -> woodhouse.api.v2.clients.Companion
+	47, // 25: woodhouse.api.v2.clients.InstalledCompanion.state:type_name -> woodhouse.api.v2.clients.ContainerState
+	3,  // 26: woodhouse.api.v2.clients.ClientUpdate.state:type_name -> woodhouse.api.v2.clients.UpdateState
+	17, // 27: woodhouse.api.v2.clients.ClientUpdate.available_permissions:type_name -> woodhouse.api.v2.clients.ClientPermissions
+	4,  // 28: woodhouse.api.v2.clients.ClientUpdate.phase:type_name -> woodhouse.api.v2.clients.UpdatePhase
+	48, // 29: woodhouse.api.v2.clients.ClientUpdate.pull:type_name -> woodhouse.api.v2.clients.PullProgress
+	37, // 30: woodhouse.api.v2.clients.ClientUpdate.available_companions:type_name -> woodhouse.api.v2.clients.InstalledCompanion
+	16, // 31: woodhouse.api.v2.clients.UpdateRequest.companion_devices:type_name -> woodhouse.api.v2.clients.CompanionDevices
+	36, // 32: woodhouse.api.v2.clients.UpdateResponse.client:type_name -> woodhouse.api.v2.clients.InstalledClient
+	36, // 33: woodhouse.api.v2.clients.RollbackResponse.client:type_name -> woodhouse.api.v2.clients.InstalledClient
+	36, // 34: woodhouse.api.v2.clients.SetAutoUpdateResponse.client:type_name -> woodhouse.api.v2.clients.InstalledClient
+	36, // 35: woodhouse.api.v2.clients.DismissUpdateResponse.client:type_name -> woodhouse.api.v2.clients.InstalledClient
+	5,  // 36: woodhouse.api.v2.clients.ContainerState.status:type_name -> woodhouse.api.v2.clients.ContainerStatus
+	48, // 37: woodhouse.api.v2.clients.ContainerState.pull:type_name -> woodhouse.api.v2.clients.PullProgress
+	6,  // 38: woodhouse.api.v2.clients.LogLine.stream:type_name -> woodhouse.api.v2.clients.LogStream
+	7,  // 39: woodhouse.api.v2.clients.ClientInstallService.GetEngineStatus:input_type -> woodhouse.api.v2.clients.GetEngineStatusRequest
+	11, // 40: woodhouse.api.v2.clients.ClientInstallService.GetCatalogue:input_type -> woodhouse.api.v2.clients.GetCatalogueRequest
+	20, // 41: woodhouse.api.v2.clients.ClientInstallService.Install:input_type -> woodhouse.api.v2.clients.InstallRequest
+	22, // 42: woodhouse.api.v2.clients.ClientInstallService.ConfigureClient:input_type -> woodhouse.api.v2.clients.ConfigureClientRequest
+	24, // 43: woodhouse.api.v2.clients.ClientInstallService.Uninstall:input_type -> woodhouse.api.v2.clients.UninstallRequest
+	26, // 44: woodhouse.api.v2.clients.ClientInstallService.StartClient:input_type -> woodhouse.api.v2.clients.StartClientRequest
+	28, // 45: woodhouse.api.v2.clients.ClientInstallService.StopClient:input_type -> woodhouse.api.v2.clients.StopClientRequest
+	30, // 46: woodhouse.api.v2.clients.ClientInstallService.RestartClient:input_type -> woodhouse.api.v2.clients.RestartClientRequest
+	32, // 47: woodhouse.api.v2.clients.ClientInstallService.ListInstalled:input_type -> woodhouse.api.v2.clients.ListInstalledRequest
+	34, // 48: woodhouse.api.v2.clients.ClientInstallService.WatchInstalled:input_type -> woodhouse.api.v2.clients.WatchInstalledRequest
+	39, // 49: woodhouse.api.v2.clients.ClientInstallService.Update:input_type -> woodhouse.api.v2.clients.UpdateRequest
+	41, // 50: woodhouse.api.v2.clients.ClientInstallService.Rollback:input_type -> woodhouse.api.v2.clients.RollbackRequest
+	43, // 51: woodhouse.api.v2.clients.ClientInstallService.SetAutoUpdate:input_type -> woodhouse.api.v2.clients.SetAutoUpdateRequest
+	45, // 52: woodhouse.api.v2.clients.ClientInstallService.DismissUpdate:input_type -> woodhouse.api.v2.clients.DismissUpdateRequest
+	49, // 53: woodhouse.api.v2.clients.ClientInstallService.StreamLogs:input_type -> woodhouse.api.v2.clients.StreamLogsRequest
+	9,  // 54: woodhouse.api.v2.clients.ClientInstallService.GetFirewall:input_type -> woodhouse.api.v2.clients.GetFirewallRequest
+	8,  // 55: woodhouse.api.v2.clients.ClientInstallService.GetEngineStatus:output_type -> woodhouse.api.v2.clients.GetEngineStatusResponse
+	12, // 56: woodhouse.api.v2.clients.ClientInstallService.GetCatalogue:output_type -> woodhouse.api.v2.clients.GetCatalogueResponse
+	21, // 57: woodhouse.api.v2.clients.ClientInstallService.Install:output_type -> woodhouse.api.v2.clients.InstallResponse
+	23, // 58: woodhouse.api.v2.clients.ClientInstallService.ConfigureClient:output_type -> woodhouse.api.v2.clients.ConfigureClientResponse
+	25, // 59: woodhouse.api.v2.clients.ClientInstallService.Uninstall:output_type -> woodhouse.api.v2.clients.UninstallResponse
+	27, // 60: woodhouse.api.v2.clients.ClientInstallService.StartClient:output_type -> woodhouse.api.v2.clients.StartClientResponse
+	29, // 61: woodhouse.api.v2.clients.ClientInstallService.StopClient:output_type -> woodhouse.api.v2.clients.StopClientResponse
+	31, // 62: woodhouse.api.v2.clients.ClientInstallService.RestartClient:output_type -> woodhouse.api.v2.clients.RestartClientResponse
+	33, // 63: woodhouse.api.v2.clients.ClientInstallService.ListInstalled:output_type -> woodhouse.api.v2.clients.ListInstalledResponse
+	35, // 64: woodhouse.api.v2.clients.ClientInstallService.WatchInstalled:output_type -> woodhouse.api.v2.clients.WatchInstalledResponse
+	40, // 65: woodhouse.api.v2.clients.ClientInstallService.Update:output_type -> woodhouse.api.v2.clients.UpdateResponse
+	42, // 66: woodhouse.api.v2.clients.ClientInstallService.Rollback:output_type -> woodhouse.api.v2.clients.RollbackResponse
+	44, // 67: woodhouse.api.v2.clients.ClientInstallService.SetAutoUpdate:output_type -> woodhouse.api.v2.clients.SetAutoUpdateResponse
+	46, // 68: woodhouse.api.v2.clients.ClientInstallService.DismissUpdate:output_type -> woodhouse.api.v2.clients.DismissUpdateResponse
+	50, // 69: woodhouse.api.v2.clients.ClientInstallService.StreamLogs:output_type -> woodhouse.api.v2.clients.LogLine
+	10, // 70: woodhouse.api.v2.clients.ClientInstallService.GetFirewall:output_type -> woodhouse.api.v2.clients.GetFirewallResponse
+	55, // [55:71] is the sub-list for method output_type
+	39, // [39:55] is the sub-list for method input_type
+	39, // [39:39] is the sub-list for extension type_name
+	39, // [39:39] is the sub-list for extension extendee
+	0,  // [0:39] is the sub-list for field type_name
 }
 
 func init() { file_clients_install_service_proto_init() }
@@ -3478,7 +3816,7 @@ func file_clients_install_service_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_clients_install_service_proto_rawDesc), len(file_clients_install_service_proto_rawDesc)),
 			NumEnums:      7,
-			NumMessages:   41,
+			NumMessages:   44,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

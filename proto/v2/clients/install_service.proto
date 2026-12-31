@@ -175,6 +175,37 @@ message CatalogueVersion {
 
     // JSON Schema text describing the client's config, rendered by UIs.
     string config_schema_json = 9;
+
+    // Helper containers installed with the client.
+    repeated Companion companions = 10;
+}
+
+// Companion is a helper container (e.g. zigbee2mqtt) that core runs next to
+// a client, on a private network of their own. Installing or updating the
+// client grants the permissions of the companions its config turns on.
+message Companion {
+    string id    = 1; // Unique within the client.
+    string image = 2; // Image reference pinned by digest.
+
+    ClientPermissions permissions = 3;
+
+    // The companion runs when the client's config has this value for this
+    // key, counting the schema's default for a key that is not set. An empty
+    // key means it always runs.
+    string enabled_when_key   = 4;
+    string enabled_when_value = 5;
+
+    // The name of the companion's web UI; empty if it has none.
+    string web_ui = 6;
+}
+
+// CompanionDevices are the host device paths for one companion.
+message CompanionDevices {
+    string companion_id = 1;
+
+    // For the companion's device permissions, in manifest order. A path under
+    // /dev/serial/by-id keeps working when the device gets another number.
+    repeated string device_paths = 2;
 }
 
 message ClientPermissions {
@@ -222,6 +253,10 @@ message InstallRequest {
     // the old process loses access. Left empty, an existing paired client
     // with the same id makes the install fail with ALREADY_EXISTS.
     string woodhouse_client_id = 6;
+
+    // Device paths of the companions. Required for each companion that has
+    // devices and that the config turns on.
+    repeated CompanionDevices companion_devices = 7;
 }
 
 message InstallResponse {
@@ -238,6 +273,14 @@ message ConfigureClientRequest {
     // Host device paths for the granted device permissions, in manifest
     // order.
     repeated string device_paths = 3;
+
+    // Device paths of the companions. A companion left out keeps its paths.
+    repeated CompanionDevices companion_devices = 4;
+
+    // Must be true if the new config turns on a companion, i.e. the caller
+    // confirms it showed the companion's permissions. Otherwise ignored.
+    // Without it such a change is refused with FAILED_PRECONDITION.
+    bool accept_permissions = 5;
 }
 
 message ConfigureClientResponse {
@@ -331,6 +374,23 @@ message InstalledClient {
 
     // Update status; always set.
     ClientUpdate update = 14;
+
+    // The companions of the installed version, turned on or not.
+    repeated InstalledCompanion companions = 15;
+}
+
+message InstalledCompanion {
+    Companion companion = 1;
+
+    // The client's config turns it on.
+    bool enabled = 2;
+
+    // One path per device permission, in manifest order; empty where none
+    // has been given.
+    repeated string device_paths = 3;
+
+    // Its container. Unset while not enabled.
+    ContainerState state = 4;
 }
 
 enum UpdateState {
@@ -392,6 +452,7 @@ message ClientUpdate {
     repeated string approval_reasons = 6;
 
     // Update must be given device_paths for the available version's devices.
+    // This does not cover companions; see available_companions.
     bool needs_device_paths = 7;
 
     // The current config does not validate against the available version's
@@ -440,6 +501,11 @@ message ClientUpdate {
     // When the next update window opens (or, within one, now); zero if no
     // update is scheduled.
     sint64 next_window_ms = 23;
+
+    // The companions of the available version. enabled and device_paths are
+    // what they would be with the current config and paths: an enabled one
+    // with an empty path must be given companion_devices. state is unset.
+    repeated InstalledCompanion available_companions = 24;
 }
 
 message UpdateRequest {
@@ -448,8 +514,9 @@ message UpdateRequest {
     // Empty means the newest offered version (ClientUpdate.available_version).
     string version = 2;
 
-    // Must be true if the update needs approval (see ClientUpdate), i.e. the
-    // caller confirms it showed the permission increase. Ignored otherwise.
+    // Must be true if the update needs approval (see ClientUpdate) or if
+    // config_json turns on a companion, i.e. the caller confirms it showed
+    // the permission increase. Ignored otherwise.
     bool accept_permissions = 3;
 
     // Host device paths for the new version's device permissions, in
@@ -460,6 +527,10 @@ message UpdateRequest {
     // An object matching the new version's config schema. Required if
     // needs_config; otherwise empty keeps the current config.
     string config_json = 5;
+
+    // Device paths of the new version's companions. A companion left out
+    // keeps its paths.
+    repeated CompanionDevices companion_devices = 6;
 }
 
 message UpdateResponse {
@@ -514,7 +585,7 @@ message ContainerState {
     int32           exit_code      = 5;
     int32           restart_count  = 6;
 
-    // The last reconcile or engine error for this client.
+    // The last reconcile or engine error for this container.
     string error = 7;
 
     // Set only while status is PULLING.
@@ -535,6 +606,9 @@ message StreamLogsRequest {
     int32  tail       = 2; // Lines from the end; zero means the engine default (100).
     bool   follow     = 3;
     bool   timestamps = 4;
+
+    // The companion whose container to read; empty for the client's own.
+    string companion_id = 5;
 }
 
 enum LogStream {
